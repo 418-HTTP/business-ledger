@@ -1,0 +1,60 @@
+access business ledger:
+  title: 'Access Business Ledger'
+  description: 'Allows users to access the Business Ledger dashboard and features.'
+
+administer clients:
+  title: 'Administer clients'
+  description: 'Allows users to configure client entity settings.'
+  restrict access: true
+
+add clients:
+  title: 'Add new client entities'
+
+edit clients:
+  title: 'Edit client entities'
+
+delete clients:
+  title: 'Delete client entities'
+
+view published clients:
+  title: 'View published client entities'
+
+view unpublished clients:
+  title: 'View unpublished client entities'
+
+administer invoices:
+  title: 'Administer invoices'
+  description: 'Allows users to configure invoice entity settings.'
+  restrict access: true
+
+add invoices:
+  title: 'Add new invoice entities'
+
+edit invoices:
+  title: 'Edit invoice entities'
+
+delete invoices:
+  title: 'Delete invoice entities'
+
+view published invoices:
+  title: 'View published invoice entities'
+
+view unpublished invoices:
+  title: 'View unpublished invoice entities'
+
+administer line items:
+  title: 'Administer line items'
+  description: 'Allows users to configure line item entity settings.'
+  restrict access: true
+
+add line items:
+  title: 'Add new line item entities'
+
+edit line items:
+  title: 'Edit line item entities'
+
+delete line items:
+  title: 'Delete line item entities'
+
+view line items:
+  title: 'View line item entities'

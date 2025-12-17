@@ -1,0 +1,15 @@
+# Invoice action links
+
+entity.bl_invoice.add_form:
+  route_name: entity.bl_invoice.add_form
+  title: 'Add Invoice'
+  appears_on:
+    - entity.bl_invoice.collection
+
+# Client action links
+
+entity.bl_client.add_form:
+  route_name: entity.bl_client.add_form
+  title: 'Add Client'
+  appears_on:
+    - entity.bl_client.collection

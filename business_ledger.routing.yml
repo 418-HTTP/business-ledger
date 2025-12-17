@@ -1,0 +1,87 @@
+# Business Ledger dashboard
+
+business_ledger.dashboard:
+  path: '/admin/business-ledger'
+  defaults:
+    _controller: '\Drupal\business_ledger\Controller\DashboardController::overview'
+    _title: 'Business Ledger Dashboard'
+  requirements:
+    _permission: 'access business ledger'
+  options:
+    _admin_route: TRUE
+
+# KPO Book (Tax Inspection Book)
+
+business_ledger.kpo_book:
+  path: '/admin/business-ledger/kpo-book'
+  defaults:
+    _controller: '\Drupal\business_ledger\Controller\KpoBookController::overview'
+    _title: 'KPO Book (Tax Inspection)'
+  requirements:
+    _permission: 'access business ledger'
+  options:
+    _admin_route: TRUE
+
+# Send invoice via email
+
+business_ledger.invoice.send_email:
+  path: '/admin/business-ledger/invoice/{bl_invoice}/send-email'
+  defaults:
+    _controller: '\Drupal\business_ledger\Controller\InvoiceEmailController::sendToClient'
+    _title: 'Send Invoice to Client'
+  requirements:
+    _permission: 'edit invoices'
+    bl_invoice: \d+
+  options:
+    _admin_route: TRUE
+    parameters:
+      bl_invoice:
+        type: 'entity:bl_invoice'
+
+# Business Ledger settings
+
+business_ledger.settings:
+  path: '/admin/business-ledger/settings'
+  defaults:
+    _form: '\Drupal\business_ledger\Form\BusinessLedgerSettingsForm'
+    _title: 'Business Ledger Settings'
+  requirements:
+    _permission: 'administer site configuration'
+  options:
+    _admin_route: TRUE
+
+# Client entity routing
+
+entity.bl_client.settings:
+  path: '/admin/business-ledger/client/settings'
+  defaults:
+    _form: '\Drupal\business_ledger\Form\ClientSettingsForm'
+    _title: 'Client Settings'
+  requirements:
+    _permission: 'administer clients'
+  options:
+    _admin_route: TRUE
+
+# Invoice entity routing
+
+entity.bl_invoice.settings:
+  path: '/admin/business-ledger/invoice/settings'
+  defaults:
+    _form: '\Drupal\business_ledger\Form\InvoiceSettingsForm'
+    _title: 'Invoice Settings'
+  requirements:
+    _permission: 'administer invoices'
+  options:
+    _admin_route: TRUE
+
+# Line Item entity routing
+
+entity.bl_line_item.settings:
+  path: '/admin/business-ledger/line-item/settings'
+  defaults:
+    _form: '\Drupal\business_ledger\Form\LineItemSettingsForm'
+    _title: 'Line Item Settings'
+  requirements:
+    _permission: 'administer line items'
+  options:
+    _admin_route: TRUE

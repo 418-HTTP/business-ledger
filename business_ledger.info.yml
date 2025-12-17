@@ -1,0 +1,7 @@
+name: 'Business Ledger'
+type: module
+description: 'Business accounting and invoice management for entrepreneurs and small businesses.'
+package: Business
+core_version_requirement: ^10 || ^11
+dependencies:
+  - drupal:views

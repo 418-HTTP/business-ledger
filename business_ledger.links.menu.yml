@@ -1,0 +1,36 @@
+# Business Ledger menu items
+
+business_ledger.admin:
+  title: 'Business Ledger'
+  route_name: business_ledger.dashboard
+  description: 'Manage business accounting and invoices'
+  parent: system.admin
+  weight: 10
+
+business_ledger.dashboard:
+  title: 'Dashboard'
+  route_name: business_ledger.dashboard
+  description: 'View business ledger dashboard and statistics'
+  parent: business_ledger.admin
+  weight: 0
+
+entity.bl_invoice.collection:
+  title: 'Invoices'
+  route_name: entity.bl_invoice.collection
+  description: 'List and manage invoices'
+  parent: business_ledger.admin
+  weight: 1
+
+entity.bl_client.collection:
+  title: 'Clients'
+  route_name: entity.bl_client.collection
+  description: 'List and manage clients'
+  parent: business_ledger.admin
+  weight: 2
+
+business_ledger.settings:
+  title: 'Settings'
+  route_name: business_ledger.settings
+  description: 'Configure Business Ledger settings'
+  parent: business_ledger.admin
+  weight: 10

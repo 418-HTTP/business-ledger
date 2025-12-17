@@ -1,0 +1,68 @@
+# Invoice local tasks (tabs)
+
+entity.bl_invoice.canonical:
+  route_name: entity.bl_invoice.canonical
+  base_route: entity.bl_invoice.canonical
+  title: 'View'
+
+entity.bl_invoice.edit_form:
+  route_name: entity.bl_invoice.edit_form
+  base_route: entity.bl_invoice.canonical
+  title: 'Edit'
+
+entity.bl_invoice.delete_form:
+  route_name: entity.bl_invoice.delete_form
+  base_route: entity.bl_invoice.canonical
+  title: 'Delete'
+  weight: 10
+
+entity.bl_invoice.settings:
+  route_name: entity.bl_invoice.settings
+  title: 'Settings'
+  base_route: entity.bl_invoice.settings
+
+# Client local tasks (tabs)
+
+entity.bl_client.canonical:
+  route_name: entity.bl_client.canonical
+  base_route: entity.bl_client.canonical
+  title: 'View'
+
+entity.bl_client.edit_form:
+  route_name: entity.bl_client.edit_form
+  base_route: entity.bl_client.canonical
+  title: 'Edit'
+
+entity.bl_client.delete_form:
+  route_name: entity.bl_client.delete_form
+  base_route: entity.bl_client.canonical
+  title: 'Delete'
+  weight: 10
+
+entity.bl_client.settings:
+  route_name: entity.bl_client.settings
+  title: 'Settings'
+  base_route: entity.bl_client.settings
+
+# Line Item local tasks (tabs)
+
+entity.bl_line_item.canonical:
+  route_name: entity.bl_line_item.canonical
+  base_route: entity.bl_line_item.canonical
+  title: 'View'
+
+entity.bl_line_item.edit_form:
+  route_name: entity.bl_line_item.edit_form
+  base_route: entity.bl_line_item.canonical
+  title: 'Edit'
+
+entity.bl_line_item.delete_form:
+  route_name: entity.bl_line_item.delete_form
+  base_route: entity.bl_line_item.canonical
+  title: 'Delete'
+  weight: 10
+
+entity.bl_line_item.settings:
+  route_name: entity.bl_line_item.settings
+  title: 'Settings'
+  base_route: entity.bl_line_item.settings
