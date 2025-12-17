@@ -1,0 +1,313 @@
+/**
+ * @file
+ * Styles for Business Ledger entity forms (Invoice, Client, Line Item).
+ */
+
+/* Form Container */
+.bl-entity-form {
+  max-width: 1200px;
+  margin: 0 auto;
+  background: #fff;
+  padding: 30px;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+/* Form Sections */
+.bl-entity-form .form-item,
+.bl-entity-form .field--widget-string-textfield,
+.bl-entity-form .field--widget-email-default,
+.bl-entity-form .field--widget-telephone-default,
+.bl-entity-form .field--widget-text-textarea,
+.bl-entity-form .field--widget-datetime-default,
+.bl-entity-form .field--widget-options-select,
+.bl-entity-form .field--widget-boolean-checkbox,
+.bl-entity-form .field--widget-entity-reference-autocomplete,
+.bl-entity-form .field--widget-number {
+  margin-bottom: 20px;
+}
+
+/* Labels */
+.bl-entity-form label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 8px;
+  color: #333;
+  font-size: 14px;
+}
+
+.bl-entity-form label.option {
+  font-weight: normal;
+  display: inline;
+  margin-left: 8px;
+}
+
+/* Required indicator */
+.bl-entity-form .form-required:after {
+  content: " *";
+  color: #dc3545;
+  font-weight: bold;
+}
+
+/* Text Inputs */
+.bl-entity-form input[type="text"],
+.bl-entity-form input[type="email"],
+.bl-entity-form input[type="tel"],
+.bl-entity-form input[type="number"],
+.bl-entity-form input[type="date"],
+.bl-entity-form select,
+.bl-entity-form textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #ced4da;
+  border-radius: 4px;
+  font-size: 14px;
+  transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+}
+
+.bl-entity-form input[type="text"]:focus,
+.bl-entity-form input[type="email"]:focus,
+.bl-entity-form input[type="tel"]:focus,
+.bl-entity-form input[type="number"]:focus,
+.bl-entity-form input[type="date"]:focus,
+.bl-entity-form select:focus,
+.bl-entity-form textarea:focus {
+  border-color: #80bdff;
+  outline: 0;
+  box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+
+/* Textarea */
+.bl-entity-form textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+/* Description text */
+.bl-entity-form .description {
+  font-size: 13px;
+  color: #6c757d;
+  margin-top: 5px;
+  font-style: italic;
+}
+
+/* Checkboxes and Radios */
+.bl-entity-form input[type="checkbox"],
+.bl-entity-form input[type="radio"] {
+  margin-right: 8px;
+  width: auto;
+}
+
+/* Fieldsets / Details */
+.bl-entity-form fieldset,
+.bl-entity-form details {
+  border: 1px solid #dee2e6;
+  border-radius: 6px;
+  padding: 20px;
+  margin-bottom: 25px;
+  background: #f8f9fa;
+}
+
+.bl-entity-form fieldset legend,
+.bl-entity-form details summary {
+  font-weight: 700;
+  font-size: 16px;
+  color: #495057;
+  padding: 0 10px;
+  background: #fff;
+  border-radius: 4px;
+}
+
+.bl-entity-form details summary {
+  cursor: pointer;
+  padding: 10px 15px;
+  margin: -20px -20px 20px -20px;
+  background: #e9ecef;
+  border-bottom: 1px solid #dee2e6;
+  border-radius: 6px 6px 0 0;
+}
+
+.bl-entity-form details[open] summary {
+  border-radius: 6px 6px 0 0;
+}
+
+/* Line Items Section */
+.bl-entity-form #edit-line-items-section {
+  background: #ffffff;
+  border: 2px solid #007bff;
+}
+
+.bl-entity-form #edit-line-items-section summary {
+  background: #007bff;
+  color: #fff;
+  font-size: 17px;
+}
+
+/* Line Items Table */
+.bl-entity-form #edit-line-items-section table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  margin-bottom: 15px;
+}
+
+.bl-entity-form #edit-line-items-section table th {
+  background: #e9ecef;
+  padding: 12px;
+  text-align: left;
+  font-weight: 600;
+  border-bottom: 2px solid #007bff;
+  font-size: 14px;
+}
+
+.bl-entity-form #edit-line-items-section table td {
+  padding: 10px 12px;
+  vertical-align: top;
+  border-bottom: 1px solid #dee2e6;
+}
+
+.bl-entity-form #edit-line-items-section table tr:last-child td {
+  border-bottom: none;
+}
+
+.bl-entity-form #edit-line-items-section table tr:hover {
+  background: #f8f9fa;
+}
+
+.bl-entity-form #edit-line-items-section table textarea {
+  min-height: 60px;
+  width: 100%;
+}
+
+.bl-entity-form #edit-line-items-section table input[type="number"] {
+  width: 120px;
+}
+
+.bl-entity-form #edit-line-items-section .line-item-total {
+  font-weight: 600;
+  color: #007bff;
+  font-size: 15px;
+}
+
+/* Buttons */
+.bl-entity-form button,
+.bl-entity-form input[type="submit"],
+.bl-entity-form .button {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease-in-out;
+  text-decoration: none;
+  display: inline-block;
+}
+
+.bl-entity-form button:not(.button--danger),
+.bl-entity-form input[type="submit"]:not(.button--danger),
+.bl-entity-form .button:not(.button--danger) {
+  background: #007bff;
+  color: #fff;
+}
+
+.bl-entity-form button:hover:not(.button--danger),
+.bl-entity-form input[type="submit"]:hover:not(.button--danger),
+.bl-entity-form .button:hover:not(.button--danger) {
+  background: #0056b3;
+}
+
+.bl-entity-form .button--danger {
+  background: #dc3545;
+  color: #fff;
+}
+
+.bl-entity-form .button--danger:hover {
+  background: #c82333;
+}
+
+.bl-entity-form button[type="button"],
+.bl-entity-form .button--secondary {
+  background: #6c757d;
+  color: #fff;
+}
+
+.bl-entity-form button[type="button"]:hover,
+.bl-entity-form .button--secondary:hover {
+  background: #5a6268;
+}
+
+/* Form Actions */
+.bl-entity-form .form-actions {
+  margin-top: 30px;
+  padding-top: 20px;
+  border-top: 1px solid #dee2e6;
+  display: flex;
+  gap: 10px;
+}
+
+/* Error Messages */
+.bl-entity-form .error {
+  color: #dc3545;
+  font-size: 13px;
+  margin-top: 5px;
+}
+
+.bl-entity-form input.error,
+.bl-entity-form select.error,
+.bl-entity-form textarea.error {
+  border-color: #dc3545;
+}
+
+/* Grid Layouts for Forms */
+.bl-entity-form .form-grid-2col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.bl-entity-form .form-grid-3col {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 20px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .bl-entity-form {
+    padding: 20px;
+  }
+
+  .bl-entity-form .form-grid-2col,
+  .bl-entity-form .form-grid-3col {
+    grid-template-columns: 1fr;
+  }
+
+  .bl-entity-form .line-item-row {
+    grid-template-columns: 1fr;
+  }
+
+  .bl-entity-form .line-item-row .form-actions {
+    padding-top: 0;
+  }
+}
+
+/* Autocomplete Suggestions */
+.bl-entity-form .ui-autocomplete {
+  max-height: 200px;
+  overflow-y: auto;
+  border: 1px solid #ced4da;
+  border-radius: 4px;
+  background: #fff;
+}
+
+.bl-entity-form .ui-menu-item {
+  padding: 8px 12px;
+  cursor: pointer;
+}
+
+.bl-entity-form .ui-menu-item:hover,
+.bl-entity-form .ui-state-active {
+  background: #007bff;
+  color: #fff;
+}

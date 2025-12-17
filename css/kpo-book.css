@@ -1,0 +1,340 @@
+/**
+ * @file
+ * Styles for KPO Book (Tax Inspection Book).
+ */
+
+/* Main container */
+.bl-kpo-book {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+/* Header */
+.bl-kpo-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+  padding-bottom: 20px;
+  border-bottom: 2px solid #667eea;
+}
+
+.bl-kpo-header h1 {
+  margin: 0;
+  color: #333;
+  font-size: 28px;
+}
+
+.bl-kpo-header__actions {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+}
+
+/* Year filter form */
+.bl-kpo-year-filter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.bl-kpo-year-filter label {
+  font-weight: 600;
+  color: #333;
+  margin: 0;
+}
+
+.bl-kpo-year-filter select {
+  padding: 8px 12px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 14px;
+  min-width: 100px;
+}
+
+/* Table wrapper */
+.bl-kpo-table-wrapper {
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+
+/* Table */
+.bl-kpo-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.bl-kpo-table thead {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #fff;
+}
+
+.bl-kpo-table th {
+  padding: 15px 12px;
+  text-align: left;
+  font-weight: 600;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  line-height: 1.4;
+}
+
+.bl-kpo-table tbody tr {
+  border-bottom: 1px solid #eee;
+  transition: background-color 0.2s;
+}
+
+.bl-kpo-table tbody tr:hover {
+  background-color: #f8f9ff;
+}
+
+.bl-kpo-table tbody tr:last-child {
+  border-bottom: none;
+}
+
+.bl-kpo-table td {
+  padding: 12px;
+  vertical-align: middle;
+  font-size: 14px;
+}
+
+/* Column styles */
+.bl-kpo-col-number {
+  width: 60px;
+  text-align: center;
+}
+
+.bl-kpo-col-date {
+  width: 150px;
+}
+
+.bl-kpo-col-products,
+.bl-kpo-col-services,
+.bl-kpo-col-total {
+  width: auto;
+  text-align: right;
+}
+
+.bl-kpo-amount {
+  font-family: 'Courier New', monospace;
+  text-align: right;
+  font-weight: 500;
+}
+
+.bl-kpo-invoice-number {
+  font-size: 12px;
+  color: #667eea;
+  font-weight: 600;
+}
+
+/* Empty state */
+.bl-kpo-empty {
+  text-align: center;
+  padding: 40px 20px !important;
+  color: #999;
+  font-style: italic;
+}
+
+/* Footer totals */
+.bl-kpo-table tfoot {
+  background: #f8f9fa;
+  border-top: 2px solid #667eea;
+}
+
+.bl-kpo-total-row td {
+  padding: 15px 12px;
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.bl-kpo-total-label {
+  text-align: right;
+  color: #333;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.bl-kpo-total-amount {
+  background: linear-gradient(135deg, #f8f9ff 0%, #fff 100%);
+  color: #667eea;
+}
+
+/* Info text */
+.bl-kpo-info {
+  margin-top: 20px;
+  padding: 15px 20px;
+  background: #f8f9fa;
+  border-left: 4px solid #667eea;
+  border-radius: 4px;
+}
+
+.bl-kpo-info p {
+  margin: 5px 0;
+  font-size: 13px;
+  color: #666;
+}
+
+.bl-kpo-info p:first-child {
+  margin-top: 0;
+}
+
+.bl-kpo-info p:last-child {
+  margin-bottom: 0;
+}
+
+/* Print header (hidden by default) */
+.bl-kpo-print-header {
+  display: none;
+}
+
+/* Print styles */
+@media print {
+  /* Hide screen-only elements */
+  .no-print,
+  .bl-navigation,
+  .bl-kpo-header,
+  .bl-kpo-info {
+    display: none !important;
+  }
+
+  /* Show print-only elements */
+  .print-only,
+  .bl-kpo-print-header {
+    display: block !important;
+  }
+
+  /* Print header */
+  .bl-kpo-print-header {
+    margin-bottom: 20px;
+    text-align: center;
+    border-bottom: 2px solid #000;
+    padding-bottom: 15px;
+  }
+
+  .bl-kpo-print-header h1 {
+    margin: 0 0 10px 0;
+    font-size: 24px;
+    font-weight: 700;
+    color: #000;
+  }
+
+  .bl-kpo-print-header p {
+    margin: 5px 0;
+    font-size: 12px;
+    color: #333;
+  }
+
+  .bl-kpo-year {
+    font-weight: 700;
+    font-size: 14px !important;
+  }
+
+  /* Reset margins and padding */
+  .bl-kpo-book {
+    max-width: 100%;
+    padding: 0;
+    margin: 0;
+  }
+
+  .bl-kpo-table-wrapper {
+    box-shadow: none;
+    border-radius: 0;
+  }
+
+  /* Table styles for print */
+  .bl-kpo-table {
+    width: 100%;
+    border: 1px solid #000;
+  }
+
+  .bl-kpo-table thead {
+    background: #000 !important;
+    color: #fff !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .bl-kpo-table th,
+  .bl-kpo-table td {
+    border: 1px solid #000;
+    padding: 8px 6px;
+    font-size: 11px;
+  }
+
+  .bl-kpo-table th {
+    font-weight: 700;
+    text-align: center;
+  }
+
+  .bl-kpo-table tbody tr {
+    page-break-inside: avoid;
+    border-bottom: 1px solid #000;
+  }
+
+  .bl-kpo-table tbody tr:hover {
+    background-color: transparent;
+  }
+
+  .bl-kpo-amount {
+    font-size: 10px;
+  }
+
+  /* Footer totals */
+  .bl-kpo-table tfoot {
+    background: #e0e0e0 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    border-top: 2px solid #000;
+  }
+
+  .bl-kpo-total-row td {
+    font-weight: 700;
+    font-size: 12px;
+    border: 1px solid #000;
+  }
+
+  .bl-kpo-total-amount {
+    background: #e0e0e0 !important;
+    color: #000 !important;
+  }
+
+  /* Prevent page breaks in table rows */
+  tr {
+    page-break-inside: avoid;
+  }
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .bl-kpo-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 15px;
+  }
+
+  .bl-kpo-header__actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .bl-kpo-table {
+    font-size: 12px;
+  }
+
+  .bl-kpo-table th,
+  .bl-kpo-table td {
+    padding: 8px 6px;
+  }
+
+  .bl-kpo-col-number {
+    width: 40px;
+  }
+
+  .bl-kpo-col-date {
+    width: 120px;
+  }
+}

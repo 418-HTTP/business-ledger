@@ -1,0 +1,435 @@
+/**
+ * @file
+ * Styles for Business Ledger entity pages (list and detail views).
+ */
+
+/* Container */
+.bl-entity-page {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+/* Page Header */
+.bl-entity-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+  padding: 25px;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.bl-entity-header h1 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 600;
+  color: #333;
+}
+
+.bl-entity-header__actions {
+  display: flex;
+  gap: 10px;
+}
+
+/* Entity List Table */
+.bl-entity-list {
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+}
+
+.bl-entity-list table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.bl-entity-list thead {
+  background: #f8f9fa;
+  border-bottom: 2px solid #dee2e6;
+}
+
+.bl-entity-list th {
+  padding: 15px;
+  text-align: left;
+  font-weight: 600;
+  color: #333;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.bl-entity-list tbody tr {
+  border-bottom: 1px solid #dee2e6;
+  transition: background 0.2s;
+}
+
+.bl-entity-list tbody tr:hover {
+  background: #f8f9fa;
+}
+
+.bl-entity-list tbody tr:last-child {
+  border-bottom: none;
+}
+
+.bl-entity-list td {
+  padding: 15px;
+  color: #555;
+}
+
+.bl-entity-list td.entity-label {
+  font-weight: 600;
+  color: #007bff;
+}
+
+.bl-entity-list td.entity-label a {
+  color: #007bff;
+  text-decoration: none;
+}
+
+.bl-entity-list td.entity-label a:hover {
+  text-decoration: underline;
+}
+
+/* Entity Detail Page */
+.bl-entity-detail {
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  padding: 30px;
+}
+
+.bl-entity-detail__title {
+  margin: 0 0 25px 0;
+  padding-bottom: 20px;
+  border-bottom: 2px solid #dee2e6;
+  font-size: 24px;
+  font-weight: 600;
+  color: #333;
+}
+
+.bl-entity-detail__section {
+  margin-bottom: 30px;
+}
+
+.bl-entity-detail__section--highlight {
+  padding: 20px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+}
+
+.bl-entity-detail__section--highlight .bl-entity-detail__section-title {
+  color: #fff;
+}
+
+.bl-entity-detail__section--highlight .bl-entity-detail__field-label {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.bl-entity-detail__section--highlight .bl-entity-detail__field-value {
+  color: #fff;
+  font-weight: 600;
+}
+
+.bl-entity-detail__section-title {
+  margin: 0 0 15px 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: #333;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #e9ecef;
+}
+
+.bl-entity-detail__fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
+}
+
+.bl-entity-detail__field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.bl-entity-detail__field-label {
+  font-weight: 600;
+  color: #666;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.bl-entity-detail__field-value {
+  color: #333;
+  font-size: 15px;
+}
+
+.bl-entity-detail__field-value--large {
+  font-size: 20px;
+  font-weight: 600;
+  color: #007bff;
+}
+
+.bl-entity-detail__field-value--highlight {
+  padding: 8px 12px;
+  background: #e7f3ff;
+  border-radius: 4px;
+  display: inline-block;
+}
+
+/* Invoice specific */
+.bl-invoice-totals {
+  margin-top: 30px;
+  padding: 20px;
+  background: #f8f9fa;
+  border-radius: 8px;
+}
+
+.bl-invoice-totals__row {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid #dee2e6;
+}
+
+.bl-invoice-totals__row:last-child {
+  border-bottom: none;
+  font-size: 18px;
+  font-weight: 700;
+  padding-top: 15px;
+  margin-top: 10px;
+  border-top: 2px solid #007bff;
+}
+
+.bl-invoice-totals__label {
+  color: #666;
+  font-weight: 600;
+}
+
+.bl-invoice-totals__value {
+  color: #333;
+  font-weight: 600;
+}
+
+/* Line Items Table */
+.bl-line-items {
+  margin: 20px 0;
+}
+
+.bl-line-items__table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 15px;
+}
+
+.bl-line-items__table thead {
+  background: #f8f9fa;
+}
+
+.bl-line-items__table th {
+  padding: 12px;
+  text-align: left;
+  font-weight: 600;
+  color: #333;
+  border-bottom: 2px solid #dee2e6;
+}
+
+.bl-line-items__table td {
+  padding: 12px;
+  border-bottom: 1px solid #dee2e6;
+}
+
+.bl-line-items__table tbody tr:hover {
+  background: #f8f9fa;
+}
+
+.bl-line-items__table .text-right {
+  text-align: right;
+}
+
+/* Status Badges */
+.bl-status-badge {
+  display: inline-block;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.bl-status-badge--draft {
+  background: #e9ecef;
+  color: #495057;
+}
+
+.bl-status-badge--sent {
+  background: #fff3cd;
+  color: #856404;
+}
+
+.bl-status-badge--paid {
+  background: #d4edda;
+  color: #155724;
+}
+
+.bl-status-badge--overdue {
+  background: #f8d7da;
+  color: #721c24;
+}
+
+.bl-status-badge--cancelled {
+  background: #d6d8db;
+  color: #383d41;
+}
+
+/* Action Buttons */
+.bl-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 25px;
+  padding-top: 25px;
+  border-top: 1px solid #dee2e6;
+}
+
+.bl-button {
+  display: inline-block;
+  padding: 10px 20px;
+  background: #fff;
+  border: 1px solid #007bff;
+  color: #007bff;
+  text-decoration: none;
+  border-radius: 4px;
+  font-weight: 600;
+  font-size: 14px;
+  transition: background 0.2s, color 0.2s;
+  cursor: pointer;
+}
+
+.bl-button:hover {
+  background: #007bff;
+  color: #fff;
+  text-decoration: none;
+}
+
+.bl-button--primary {
+  background: #007bff;
+  color: #fff;
+  border-color: #007bff;
+}
+
+.bl-button--primary:hover {
+  background: #0056b3;
+  border-color: #0056b3;
+  color: #fff;
+}
+
+.bl-button--danger {
+  border-color: #dc3545;
+  color: #dc3545;
+}
+
+.bl-button--danger:hover {
+  background: #dc3545;
+  color: #fff;
+}
+
+.bl-button--small {
+  padding: 6px 12px;
+  font-size: 13px;
+}
+
+/* Empty State */
+.bl-empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  background: #f8f9fa;
+  border-radius: 8px;
+  margin: 20px 0;
+}
+
+.bl-empty-state__icon {
+  font-size: 48px;
+  color: #ccc;
+  margin-bottom: 15px;
+}
+
+.bl-empty-state__message {
+  color: #666;
+  font-size: 16px;
+  margin-bottom: 20px;
+}
+
+/* Info Cards */
+.bl-info-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 20px;
+  margin: 20px 0;
+}
+
+.bl-info-card {
+  padding: 20px;
+  background: #f8f9fa;
+  border-radius: 8px;
+  border-left: 4px solid #007bff;
+}
+
+.bl-info-card__label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #666;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 8px;
+}
+
+.bl-info-card__value {
+  font-size: 24px;
+  font-weight: 700;
+  color: #333;
+}
+
+.bl-info-card__subtitle {
+  font-size: 13px;
+  color: #666;
+  margin-top: 5px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .bl-entity-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 15px;
+  }
+
+  .bl-entity-detail__fields {
+    grid-template-columns: 1fr;
+  }
+
+  .bl-info-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .bl-entity-list {
+    overflow-x: auto;
+  }
+
+  .bl-entity-list table {
+    min-width: 600px;
+  }
+
+  .bl-actions {
+    flex-direction: column;
+  }
+
+  .bl-actions .bl-button {
+    width: 100%;
+  }
+}

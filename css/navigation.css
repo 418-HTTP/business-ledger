@@ -1,0 +1,198 @@
+/**
+ * @file
+ * Styles for Business Ledger navigation tabs.
+ */
+
+.bl-navigation {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  margin-bottom: 30px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.bl-navigation__container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 70px;
+}
+
+/* Brand */
+.bl-navigation__brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #fff;
+  font-weight: 700;
+  font-size: 18px;
+  padding: 10px 0;
+}
+
+.bl-navigation__icon {
+  font-size: 24px;
+}
+
+.bl-navigation__title {
+  font-size: 20px;
+  letter-spacing: -0.5px;
+}
+
+/* Tabs */
+.bl-navigation__tabs {
+  display: flex;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  gap: 5px;
+  flex: 1;
+  justify-content: center;
+}
+
+.bl-navigation__tab {
+  margin: 0;
+  padding: 0;
+}
+
+.bl-navigation__link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 15px 24px;
+  color: rgba(255, 255, 255, 0.9);
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 15px;
+  border-radius: 8px 8px 0 0;
+  transition: all 0.2s ease;
+  position: relative;
+}
+
+.bl-navigation__link:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+
+.bl-navigation__link-icon {
+  font-size: 18px;
+}
+
+/* Active Tab */
+.bl-navigation__tab--active .bl-navigation__link {
+  background: #fff;
+  color: #667eea;
+  font-weight: 600;
+}
+
+.bl-navigation__tab--active .bl-navigation__link:hover {
+  background: #fff;
+  color: #667eea;
+}
+
+/* Action Buttons */
+.bl-navigation__actions {
+  display: flex;
+  gap: 10px;
+}
+
+.bl-navigation__button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 18px;
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 6px;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 14px;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.bl-navigation__button:hover {
+  background: rgba(255, 255, 255, 0.3);
+  border-color: rgba(255, 255, 255, 0.5);
+  color: #fff;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.bl-navigation__button--primary {
+  background: #fff;
+  color: #667eea;
+  border-color: #fff;
+}
+
+.bl-navigation__button--primary:hover {
+  background: #f8f9fa;
+  color: #667eea;
+  border-color: #f8f9fa;
+}
+
+.bl-navigation__button-icon {
+  font-size: 16px;
+  font-weight: bold;
+}
+
+/* Responsive */
+@media (max-width: 992px) {
+  .bl-navigation__container {
+    flex-wrap: wrap;
+    padding: 10px 20px;
+  }
+
+  .bl-navigation__brand {
+    order: 1;
+  }
+
+  .bl-navigation__actions {
+    order: 2;
+  }
+
+  .bl-navigation__tabs {
+    order: 3;
+    width: 100%;
+    justify-content: flex-start;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+  }
+
+  .bl-navigation__button-icon {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .bl-navigation__title {
+    font-size: 16px;
+  }
+
+  .bl-navigation__link {
+    padding: 12px 16px;
+    font-size: 14px;
+  }
+
+  .bl-navigation__link-text {
+    display: none;
+  }
+
+  .bl-navigation__link-icon {
+    font-size: 22px;
+  }
+
+  .bl-navigation__button {
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+
+  .bl-navigation__actions {
+    gap: 6px;
+  }
+}

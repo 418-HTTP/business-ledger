@@ -1,0 +1,163 @@
+/**
+ * @file
+ * Print styles for invoices.
+ */
+
+/* Hide elements that shouldn't print */
+@media print {
+  .bl-navigation,
+  .bl-entity-header__actions,
+  .bl-actions,
+  .no-print {
+    display: none !important;
+  }
+
+  /* Reset page margins */
+  @page {
+    margin: 1cm;
+  }
+
+  body {
+    background: #fff;
+    color: #000;
+    font-size: 11pt;
+  }
+
+  /* Container */
+  .bl-entity-page {
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
+  .bl-entity-detail {
+    padding: 0;
+  }
+
+  /* Header */
+  .bl-entity-header {
+    border-bottom: 2px solid #000;
+    padding-bottom: 15px;
+    margin-bottom: 20px;
+  }
+
+  .bl-entity-header h1 {
+    font-size: 20pt;
+    margin: 0;
+    color: #000;
+  }
+
+  /* Sections */
+  .bl-entity-detail__section {
+    page-break-inside: avoid;
+    margin-bottom: 15px;
+    padding: 10px;
+    border: 1px solid #ddd;
+  }
+
+  .bl-entity-detail__section-title {
+    font-size: 14pt;
+    font-weight: 700;
+    margin: 0 0 10px 0;
+    padding-bottom: 5px;
+    border-bottom: 1px solid #000;
+    color: #000;
+  }
+
+  /* Highlighted sections */
+  .bl-entity-detail__section--highlight {
+    background: #e8e8e8 !important;
+    border: 2px solid #000 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .bl-entity-detail__section--highlight .bl-entity-detail__section-title,
+  .bl-entity-detail__section--highlight .bl-entity-detail__field-label,
+  .bl-entity-detail__section--highlight .bl-entity-detail__field-value {
+    color: #000 !important;
+  }
+
+  /* Fields */
+  .bl-entity-detail__fields {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .bl-entity-detail__field {
+    margin-bottom: 8px;
+  }
+
+  .bl-entity-detail__field-label {
+    font-weight: 700;
+    font-size: 9pt;
+    color: #333;
+    margin-bottom: 2px;
+    text-transform: uppercase;
+  }
+
+  .bl-entity-detail__field-value {
+    font-size: 10pt;
+    color: #000;
+  }
+
+  .bl-entity-detail__field-value--large {
+    font-size: 12pt;
+    font-weight: 700;
+  }
+
+  .bl-entity-detail__field-value--highlight {
+    background: #f0f0f0 !important;
+    padding: 3px 5px;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Status badge */
+  .bl-status-badge {
+    display: inline-block;
+    padding: 3px 8px;
+    border: 1px solid #000;
+    border-radius: 3px;
+    font-weight: 700;
+    font-size: 9pt;
+  }
+
+  /* Links */
+  a {
+    color: #000;
+    text-decoration: none;
+  }
+
+  /* Tables (if any) */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0;
+  }
+
+  table th,
+  table td {
+    border: 1px solid #000;
+    padding: 5px;
+    text-align: left;
+    font-size: 9pt;
+  }
+
+  table th {
+    background: #e8e8e8 !important;
+    font-weight: 700;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Prevent page breaks */
+  h1, h2, h3 {
+    page-break-after: avoid;
+  }
+
+  .bl-entity-detail__section {
+    page-break-inside: avoid;
+  }
+}
