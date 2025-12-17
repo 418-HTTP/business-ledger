@@ -1,0 +1,334 @@
+<?php
+
+/**
+ * @file
+ * Install, update and uninstall functions for the Business Ledger module.
+ */
+
+use Drupal\Core\Field\BaseFieldDefinition;
+
+/**
+ * Implements hook_install().
+ */
+function business_ledger_install() {
+  // Set default permissions for authenticated users.
+  $role = \Drupal\user\Entity\Role::load('authenticated');
+  if ($role) {
+    $role->grantPermission('view published clients');
+    $role->grantPermission('view published invoices');
+    $role->grantPermission('view line items');
+    $role->save();
+  }
+}
+
+/**
+ * Implements hook_uninstall().
+ */
+function business_ledger_uninstall() {
+  // Remove all entities on uninstall (in reverse dependency order).
+  $entity_type_manager = \Drupal::entityTypeManager();
+
+  // Remove Line Items first (they reference invoices).
+  if ($entity_type_manager->hasDefinition('bl_line_item')) {
+    try {
+      $line_item_storage = $entity_type_manager->getStorage('bl_line_item');
+      $line_items = $line_item_storage->loadMultiple();
+      if ($line_items) {
+        $line_item_storage->delete($line_items);
+      }
+    }
+    catch (\Exception $e) {
+      // Table might not exist yet, continue.
+    }
+  }
+
+  // Remove Invoices second (they reference clients).
+  if ($entity_type_manager->hasDefinition('bl_invoice')) {
+    try {
+      $invoice_storage = $entity_type_manager->getStorage('bl_invoice');
+      $invoices = $invoice_storage->loadMultiple();
+      if ($invoices) {
+        $invoice_storage->delete($invoices);
+      }
+    }
+    catch (\Exception $e) {
+      // Table might not exist yet, continue.
+    }
+  }
+
+  // Remove Clients last.
+  if ($entity_type_manager->hasDefinition('bl_client')) {
+    try {
+      $client_storage = $entity_type_manager->getStorage('bl_client');
+      $clients = $client_storage->loadMultiple();
+      if ($clients) {
+        $client_storage->delete($clients);
+      }
+    }
+    catch (\Exception $e) {
+      // Table might not exist yet, continue.
+    }
+  }
+}
+
+/**
+ * Install Invoice and LineItem entity schemas.
+ */
+function business_ledger_update_9001() {
+  $entity_type_manager = \Drupal::entityTypeManager();
+  $entity_update_manager = \Drupal::entityDefinitionUpdateManager();
+
+  // Install Invoice entity schema.
+  if (!$entity_update_manager->getEntityType('bl_invoice')) {
+    $invoice_type = $entity_type_manager->getDefinition('bl_invoice');
+    $entity_update_manager->installEntityType($invoice_type);
+  }
+
+  // Install LineItem entity schema.
+  if (!$entity_update_manager->getEntityType('bl_line_item')) {
+    $line_item_type = $entity_type_manager->getDefinition('bl_line_item');
+    $entity_update_manager->installEntityType($line_item_type);
+  }
+
+  return 'Invoice and LineItem entity schemas have been installed.';
+}
+
+/**
+ * Add rsd_equivalent and exchange_rate fields to Invoice entity.
+ */
+function business_ledger_update_9003() {
+  $entity_definition_update_manager = \Drupal::entityDefinitionUpdateManager();
+
+  // Install rsd_equivalent field.
+  $rsd_equivalent = BaseFieldDefinition::create('decimal')
+    ->setLabel(t('RSD Equivalent'))
+    ->setDescription(t('The total invoice amount converted to RSD.'))
+    ->setSettings([
+      'precision' => 12,
+      'scale' => 2,
+    ])
+    ->setDefaultValue(0)
+    ->setDisplayConfigurable('view', TRUE);
+
+  $entity_definition_update_manager->installFieldStorageDefinition(
+    'rsd_equivalent',
+    'bl_invoice',
+    'business_ledger',
+    $rsd_equivalent
+  );
+
+  // Install exchange_rate field.
+  $exchange_rate = BaseFieldDefinition::create('decimal')
+    ->setLabel(t('Exchange Rate'))
+    ->setDescription(t('The exchange rate used to convert to RSD (1 unit = X RSD).'))
+    ->setSettings([
+      'precision' => 10,
+      'scale' => 6,
+    ])
+    ->setDefaultValue(1.0)
+    ->setDisplayConfigurable('view', TRUE);
+
+  $entity_definition_update_manager->installFieldStorageDefinition(
+    'exchange_rate',
+    'bl_invoice',
+    'business_ledger',
+    $exchange_rate
+  );
+
+  return 'Added rsd_equivalent and exchange_rate fields to Invoice entity.';
+}
+
+/**
+ * Populate rsd_equivalent and exchange_rate fields for existing invoices.
+ */
+function business_ledger_update_9004(&$sandbox) {
+  $entity_type_manager = \Drupal::entityTypeManager();
+  $invoice_storage = $entity_type_manager->getStorage('bl_invoice');
+
+  if (!isset($sandbox['progress'])) {
+    // Initialize the sandbox.
+    $sandbox['progress'] = 0;
+    $sandbox['current_id'] = 0;
+    $sandbox['max'] = $invoice_storage->getQuery()->accessCheck(FALSE)->count()->execute();
+  }
+
+  // Process 10 invoices at a time.
+  $invoices_per_batch = 10;
+
+  $invoice_ids = $invoice_storage->getQuery()
+    ->accessCheck(FALSE)
+    ->condition('id', $sandbox['current_id'], '>')
+    ->sort('id', 'ASC')
+    ->range(0, $invoices_per_batch)
+    ->execute();
+
+  if (empty($invoice_ids)) {
+    $sandbox['#finished'] = 1;
+    return t('Populated RSD equivalent values for @count invoices.', ['@count' => $sandbox['progress']]);
+  }
+
+  $invoices = $invoice_storage->loadMultiple($invoice_ids);
+
+  foreach ($invoices as $invoice) {
+    // Re-save the invoice to trigger the preSave hook which calculates RSD equivalent.
+    $invoice->save();
+
+    $sandbox['progress']++;
+    $sandbox['current_id'] = $invoice->id();
+  }
+
+  $sandbox['#finished'] = $sandbox['progress'] / $sandbox['max'];
+
+  return t('Processing invoices: @progress of @max', [
+    '@progress' => $sandbox['progress'],
+    '@max' => $sandbox['max'],
+  ]);
+}
+
+/**
+ * Re-populate RSD values using the updated Kurs API exchange rate service.
+ */
+function business_ledger_update_9005(&$sandbox) {
+  $entity_type_manager = \Drupal::entityTypeManager();
+  $invoice_storage = $entity_type_manager->getStorage('bl_invoice');
+
+  if (!isset($sandbox['progress'])) {
+    // Initialize the sandbox.
+    $sandbox['progress'] = 0;
+    $sandbox['current_id'] = 0;
+    // Clear exchange rate cache before processing.
+    \Drupal::cache()->deleteAll();
+    $sandbox['max'] = $invoice_storage->getQuery()->accessCheck(FALSE)->count()->execute();
+  }
+
+  // Process 10 invoices at a time.
+  $invoices_per_batch = 10;
+
+  $invoice_ids = $invoice_storage->getQuery()
+    ->accessCheck(FALSE)
+    ->condition('id', $sandbox['current_id'], '>')
+    ->sort('id', 'ASC')
+    ->range(0, $invoices_per_batch)
+    ->execute();
+
+  if (empty($invoice_ids)) {
+    $sandbox['#finished'] = 1;
+    return t('Re-populated RSD equivalent values for @count invoices using updated API.', ['@count' => $sandbox['progress']]);
+  }
+
+  $invoices = $invoice_storage->loadMultiple($invoice_ids);
+
+  foreach ($invoices as $invoice) {
+    // Re-save the invoice to trigger the preSave hook with new API.
+    $invoice->save();
+
+    $sandbox['progress']++;
+    $sandbox['current_id'] = $invoice->id();
+  }
+
+  $sandbox['#finished'] = $sandbox['progress'] / $sandbox['max'];
+
+  return t('Re-processing invoices with updated API: @progress of @max', [
+    '@progress' => $sandbox['progress'],
+    '@max' => $sandbox['max'],
+  ]);
+}
+
+/**
+ * Add period_start and period_end fields to Invoice entity.
+ */
+function business_ledger_update_9006() {
+  $entity_definition_update_manager = \Drupal::entityDefinitionUpdateManager();
+
+  // Install period_start field.
+  $period_start = BaseFieldDefinition::create('datetime')
+    ->setLabel(t('Service Period Start'))
+    ->setDescription(t('The start date of the service period this invoice covers.'))
+    ->setSettings([
+      'datetime_type' => 'date',
+    ])
+    ->setDefaultValue('')
+    ->setDisplayOptions('view', [
+      'label' => 'inline',
+      'type' => 'datetime_default',
+      'weight' => -1,
+    ])
+    ->setDisplayOptions('form', [
+      'type' => 'datetime_default',
+      'weight' => -1,
+    ])
+    ->setDisplayConfigurable('form', TRUE)
+    ->setDisplayConfigurable('view', TRUE);
+
+  $entity_definition_update_manager->installFieldStorageDefinition(
+    'period_start',
+    'bl_invoice',
+    'business_ledger',
+    $period_start
+  );
+
+  // Install period_end field.
+  $period_end = BaseFieldDefinition::create('datetime')
+    ->setLabel(t('Service Period End'))
+    ->setDescription(t('The end date of the service period this invoice covers.'))
+    ->setSettings([
+      'datetime_type' => 'date',
+    ])
+    ->setDefaultValue('')
+    ->setDisplayOptions('view', [
+      'label' => 'inline',
+      'type' => 'datetime_default',
+      'weight' => 0,
+    ])
+    ->setDisplayOptions('form', [
+      'type' => 'datetime_default',
+      'weight' => 0,
+    ])
+    ->setDisplayConfigurable('form', TRUE)
+    ->setDisplayConfigurable('view', TRUE);
+
+  $entity_definition_update_manager->installFieldStorageDefinition(
+    'period_end',
+    'bl_invoice',
+    'business_ledger',
+    $period_end
+  );
+
+  return 'Added period_start and period_end fields to Invoice entity.';
+}
+
+/**
+ * Add invoicing_email field to Client entity and add 'sent' status to Invoice entity.
+ */
+function business_ledger_update_9007() {
+  $entity_definition_update_manager = \Drupal::entityDefinitionUpdateManager();
+
+  // Install invoicing_email field for Client.
+  $invoicing_email = BaseFieldDefinition::create('email')
+    ->setLabel(t('Invoicing Email'))
+    ->setDescription(t('The email address to send invoices to. If empty, the main email address will be used.'))
+    ->setSettings([
+      'max_length' => 255,
+    ])
+    ->setDefaultValue('')
+    ->setDisplayOptions('view', [
+      'label' => 'above',
+      'type' => 'string',
+      'weight' => -8,
+    ])
+    ->setDisplayOptions('form', [
+      'type' => 'email_default',
+      'weight' => -8,
+    ])
+    ->setDisplayConfigurable('form', TRUE)
+    ->setDisplayConfigurable('view', TRUE);
+
+  $entity_definition_update_manager->installFieldStorageDefinition(
+    'invoicing_email',
+    'bl_client',
+    'business_ledger',
+    $invoicing_email
+  );
+
+  return 'Added invoicing_email field to Client entity.';
+}

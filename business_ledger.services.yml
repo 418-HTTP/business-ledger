@@ -1,0 +1,8 @@
+services:
+  business_ledger.exchange_rate:
+    class: Drupal\business_ledger\ExchangeRateService
+    arguments: ['@http_client', '@cache.default', '@logger.factory']
+
+  business_ledger.invoice_pdf:
+    class: Drupal\business_ledger\Service\InvoicePdfService
+    arguments: ['@renderer', '@theme.manager', '@config.factory']

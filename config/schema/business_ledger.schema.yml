@@ -1,0 +1,10 @@
+business_ledger.settings:
+  type: config_object
+  label: 'Business Ledger settings'
+  mapping:
+    invoice_prefix:
+      type: string
+      label: 'Invoice number prefix'
+    vat_rate:
+      type: integer
+      label: 'VAT rate percentage'

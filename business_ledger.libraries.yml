@@ -1,0 +1,66 @@
+dashboard:
+  version: 1.x
+  css:
+    theme:
+      css/dashboard.css: {}
+  dependencies:
+    - core/drupal
+
+entity-pages:
+  version: 1.x
+  css:
+    theme:
+      css/entity-pages.css: {}
+  dependencies:
+    - core/drupal
+
+country-phone-prefix:
+  version: 1.x
+  js:
+    js/country-phone-prefix.js: {}
+  dependencies:
+    - core/drupal
+    - core/jquery
+    - core/once
+    - core/drupalSettings
+
+invoice-line-items:
+  version: 1.x
+  js:
+    js/invoice-line-items.js: {}
+  dependencies:
+    - core/drupal
+    - core/jquery
+    - core/once
+
+entity-forms:
+  version: 1.x
+  css:
+    theme:
+      css/entity-forms.css: {}
+  dependencies:
+    - core/drupal
+
+navigation:
+  version: 1.x
+  css:
+    theme:
+      css/navigation.css: {}
+  dependencies:
+    - core/drupal
+
+kpo-book:
+  version: 1.x
+  css:
+    theme:
+      css/kpo-book.css: {}
+  dependencies:
+    - core/drupal
+
+invoice-print:
+  version: 1.x
+  css:
+    theme:
+      css/invoice-print.css: {}
+  dependencies:
+    - core/drupal
