@@ -1,0 +1,431 @@
+{#
+/**
+ * @file
+ * Default theme implementation for the Business Ledger dashboard.
+ *
+ * Available variables:
+ * - stats: Array of statistics data
+ * - period: Current selected period
+ * - period_options: Available period filter options
+ * - date_range: Date range information
+ *
+ * @ingroup themeable
+ */
+#}
+{{ attach_library('business_ledger/dashboard') }}
+{{ attach_library('business_ledger/navigation') }}
+
+{{ include('@business_ledger/business-ledger-navigation.html.twig') }}
+
+<div class="bl-dashboard">
+
+  {# Period Filter #}
+  <div class="bl-dashboard__header">
+    <div class="bl-dashboard__period-selector">
+      <label for="period-filter">{{ 'Period:'|t }}</label>
+      <select id="period-filter" onchange="window.location.href='?period=' + this.value">
+        {% for key, label in period_options %}
+          <option value="{{ key }}" {% if period == key %}selected{% endif %}>
+            {{ label }}
+          </option>
+        {% endfor %}
+      </select>
+      {% if date_range.label %}
+        <span class="bl-dashboard__date-range">{{ date_range.label }}</span>
+      {% endif %}
+    </div>
+  </div>
+
+  {# Statistics Cards #}
+  <div class="bl-dashboard__stats">
+
+    {# Total Paid Card #}
+    <div class="bl-dashboard__card bl-dashboard__card--paid">
+      <div class="bl-dashboard__card-icon">
+        <span class="icon">✓</span>
+      </div>
+      <div class="bl-dashboard__card-content">
+        <h3>{{ 'Total Paid'|t }}</h3>
+        <div class="bl-dashboard__card-amount">
+          {{ stats.total_paid.rsd_total|number_format(2, '.', ',') }}
+          <span class="currency">RSD</span>
+        </div>
+        {% if stats.total_paid.breakdown|length > 0 %}
+          <div class="bl-dashboard__card-breakdown">
+            {% for currency, amount in stats.total_paid.breakdown %}
+              <span class="breakdown-item">{{ amount|number_format(2, '.', ',') }} {{ currency }}</span>
+            {% endfor %}
+          </div>
+        {% endif %}
+        <div class="bl-dashboard__card-count">
+          {{ stats.invoice_count_paid }} {{ 'invoice(s)'|t }}
+        </div>
+      </div>
+    </div>
+
+    {# Total Pending Card #}
+    <div class="bl-dashboard__card bl-dashboard__card--pending">
+      <div class="bl-dashboard__card-icon">
+        <span class="icon">⏱</span>
+      </div>
+      <div class="bl-dashboard__card-content">
+        <h3>{{ 'Pending'|t }}</h3>
+        <div class="bl-dashboard__card-amount">
+          {{ stats.total_pending.rsd_total|number_format(2, '.', ',') }}
+          <span class="currency">RSD</span>
+        </div>
+        {% if stats.total_pending.breakdown|length > 0 %}
+          <div class="bl-dashboard__card-breakdown">
+            {% for currency, amount in stats.total_pending.breakdown %}
+              <span class="breakdown-item">{{ amount|number_format(2, '.', ',') }} {{ currency }}</span>
+            {% endfor %}
+          </div>
+        {% endif %}
+        <div class="bl-dashboard__card-count">
+          {{ stats.invoice_count_sent }} {{ 'invoice(s)'|t }}
+        </div>
+      </div>
+    </div>
+
+    {# Total Overdue Card #}
+    <div class="bl-dashboard__card bl-dashboard__card--overdue">
+      <div class="bl-dashboard__card-icon">
+        <span class="icon">⚠</span>
+      </div>
+      <div class="bl-dashboard__card-content">
+        <h3>{{ 'Overdue'|t }}</h3>
+        <div class="bl-dashboard__card-amount">
+          {{ stats.total_overdue.rsd_total|number_format(2, '.', ',') }}
+          <span class="currency">RSD</span>
+        </div>
+        {% if stats.total_overdue.breakdown|length > 0 %}
+          <div class="bl-dashboard__card-breakdown">
+            {% for currency, amount in stats.total_overdue.breakdown %}
+              <span class="breakdown-item">{{ amount|number_format(2, '.', ',') }} {{ currency }}</span>
+            {% endfor %}
+          </div>
+        {% endif %}
+        <div class="bl-dashboard__card-count">
+          {{ stats.invoice_count_overdue }} {{ 'invoice(s)'|t }}
+        </div>
+      </div>
+    </div>
+
+    {# Total Expected Income Card #}
+    <div class="bl-dashboard__card bl-dashboard__card--expected">
+      <div class="bl-dashboard__card-icon">
+        <span class="icon">📊</span>
+      </div>
+      <div class="bl-dashboard__card-content">
+        <h3>{{ 'Expected Income'|t }}</h3>
+        <div class="bl-dashboard__card-amount">
+          {{ stats.total_expected.rsd_total|number_format(2, '.', ',') }}
+          <span class="currency">RSD</span>
+        </div>
+        {% if stats.total_expected.breakdown|length > 0 %}
+          <div class="bl-dashboard__card-breakdown">
+            {% for currency, amount in stats.total_expected.breakdown %}
+              <span class="breakdown-item">{{ amount|number_format(2, '.', ',') }} {{ currency }}</span>
+            {% endfor %}
+          </div>
+        {% endif %}
+        <div class="bl-dashboard__card-subtitle">
+          {{ 'Pending + Overdue'|t }}
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  {# Quick Stats Row #}
+  <div class="bl-dashboard__quick-stats">
+    <div class="bl-dashboard__quick-stat">
+      <span class="label">{{ 'Total Clients'|t }}:</span>
+      <span class="value">{{ stats.client_count }}</span>
+    </div>
+    <div class="bl-dashboard__quick-stat">
+      <span class="label">{{ 'Draft Invoices'|t }}:</span>
+      <span class="value">{{ stats.invoice_count_draft }}</span>
+    </div>
+  </div>
+
+  {# Serbian Compliance Sections #}
+  {% if compliance %}
+
+    {# Tax Limits Section #}
+    {% if compliance.tax_limits %}
+      <div class="bl-compliance">
+        <h2>{{ 'Tax & VAT Limits (Serbian Regulations)'|t }}</h2>
+
+        <div class="bl-compliance__grid">
+
+          {# Pausal Taxing Limit #}
+          <div class="bl-compliance__card {% if compliance.tax_limits.pausal.percentage >= 90 %}bl-compliance__card--critical{% elseif compliance.tax_limits.pausal.percentage >= 75 %}bl-compliance__card--warning{% endif %}">
+            <h3>{{ 'Pausal Taxing Limit'|t }}</h3>
+            <div class="bl-compliance__period">{{ compliance.tax_limits.pausal.period }}</div>
+
+            <div class="bl-compliance__progress-container">
+              <div class="bl-compliance__progress-bar">
+                <div class="bl-compliance__progress-fill" style="width: {{ compliance.tax_limits.pausal.percentage > 100 ? 100 : compliance.tax_limits.pausal.percentage }}%"></div>
+              </div>
+              <div class="bl-compliance__progress-label">
+                {{ compliance.tax_limits.pausal.percentage|number_format(1) }}%
+              </div>
+            </div>
+
+            <div class="bl-compliance__amounts">
+              <div class="bl-compliance__amount-item">
+                <span class="label">{{ 'Current:'|t }}</span>
+                <span class="value">{{ compliance.tax_limits.pausal.current|number_format(2, '.', ',') }} RSD</span>
+              </div>
+              <div class="bl-compliance__amount-item">
+                <span class="label">{{ 'Limit:'|t }}</span>
+                <span class="value">{{ compliance.tax_limits.pausal.limit|number_format(0, '.', ',') }} RSD</span>
+              </div>
+              <div class="bl-compliance__amount-item {% if compliance.tax_limits.pausal.remaining < 0 %}negative{% endif %}">
+                <span class="label">{{ 'Remaining:'|t }}</span>
+                <span class="value">{{ compliance.tax_limits.pausal.remaining|number_format(2, '.', ',') }} RSD</span>
+              </div>
+            </div>
+          </div>
+
+          {# VAT Registration Threshold #}
+          <div class="bl-compliance__card {% if compliance.tax_limits.vat.percentage >= 90 %}bl-compliance__card--critical{% elseif compliance.tax_limits.vat.percentage >= 75 %}bl-compliance__card--warning{% endif %}">
+            <h3>{{ 'VAT Registration Threshold'|t }}</h3>
+            <div class="bl-compliance__period">{{ compliance.tax_limits.vat.period }}</div>
+
+            <div class="bl-compliance__progress-container">
+              <div class="bl-compliance__progress-bar">
+                <div class="bl-compliance__progress-fill" style="width: {{ compliance.tax_limits.vat.percentage > 100 ? 100 : compliance.tax_limits.vat.percentage }}%"></div>
+              </div>
+              <div class="bl-compliance__progress-label">
+                {{ compliance.tax_limits.vat.percentage|number_format(1) }}%
+              </div>
+            </div>
+
+            <div class="bl-compliance__amounts">
+              <div class="bl-compliance__amount-item">
+                <span class="label">{{ 'Current:'|t }}</span>
+                <span class="value">{{ compliance.tax_limits.vat.current|number_format(2, '.', ',') }} RSD</span>
+              </div>
+              <div class="bl-compliance__amount-item">
+                <span class="label">{{ 'Limit:'|t }}</span>
+                <span class="value">{{ compliance.tax_limits.vat.limit|number_format(0, '.', ',') }} RSD</span>
+              </div>
+              <div class="bl-compliance__amount-item {% if compliance.tax_limits.vat.remaining < 0 %}negative{% endif %}">
+                <span class="label">{{ 'Remaining:'|t }}</span>
+                <span class="value">{{ compliance.tax_limits.vat.remaining|number_format(2, '.', ',') }} RSD</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        {# Tax Warnings #}
+        {% if compliance.tax_limits.warnings %}
+          <div class="bl-compliance__warnings">
+            {% for warning in compliance.tax_limits.warnings %}
+              <div class="bl-compliance__warning bl-compliance__warning--{{ warning.type }}">
+                <span class="icon">{% if warning.type == 'critical' %}⚠️{% else %}⚠{% endif %}</span>
+                <span class="message">{{ warning.message }}</span>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    {# Independence Test Section #}
+    {% if compliance.independence_test %}
+      <div class="bl-compliance">
+        <h2>{{ 'Independence Test (Test Samostalnosti)'|t }}</h2>
+        <p class="bl-compliance__description">
+          {{ 'Serbian regulations require sole traders to maintain independence from clients. Key criteria:'|t }}
+        </p>
+        <ul class="bl-compliance__criteria">
+          <li>{{ 'No single client should exceed 70% of yearly income'|t }}</li>
+          <li>{{ 'Engagement with a single client should not exceed 130 days per year'|t }}</li>
+        </ul>
+
+        {% if compliance.independence_test.status == 'no_data' %}
+          <div class="bl-compliance__no-data">
+            <p>{{ compliance.independence_test.message }}</p>
+          </div>
+        {% else %}
+
+          {# Status Badge #}
+          <div class="bl-compliance__status-badge bl-compliance__status-badge--{{ compliance.independence_test.status }}">
+            {% if compliance.independence_test.status == 'compliant' %}
+              <span class="icon">✓</span>
+              <span>{{ 'Compliant - No issues detected'|t }}</span>
+            {% else %}
+              <span class="icon">⚠</span>
+              <span>{{ 'At Risk - Action Required'|t }}</span>
+            {% endif %}
+          </div>
+
+          {# Warnings #}
+          {% if compliance.independence_test.warnings %}
+            <div class="bl-compliance__warnings">
+              {% for warning in compliance.independence_test.warnings %}
+                <div class="bl-compliance__warning bl-compliance__warning--warning">
+                  <span class="icon">⚠</span>
+                  <span class="message">{{ warning }}</span>
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+
+          {# Client breakdown table #}
+          {% if compliance.independence_test.client_data %}
+            <div class="bl-compliance__table-container">
+              <h3>{{ 'Client Income Breakdown (Current Year)'|t }}</h3>
+              <table class="bl-compliance__table">
+                <thead>
+                  <tr>
+                    <th>{{ 'Client'|t }}</th>
+                    <th>{{ 'Total Income'|t }}</th>
+                    <th>{{ '% of Total'|t }}</th>
+                    <th>{{ 'Invoice Dates'|t }}</th>
+                    <th>{{ 'Status'|t }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for client_id, data in compliance.independence_test.client_data %}
+                    <tr class="{% if data.exceeds_income_threshold or data.exceeds_days_threshold %}at-risk{% endif %}">
+                      <td>
+                        {% if data.url %}
+                          <a href="{{ data.url }}">{{ data.name }}</a>
+                        {% else %}
+                          {{ data.name }}
+                        {% endif %}
+                      </td>
+                      <td class="amount">{{ data.total|number_format(2, '.', ',') }} RSD</td>
+                      <td class="{% if data.exceeds_income_threshold %}critical{% endif %}">
+                        {{ data.percentage|number_format(1) }}%
+                        {% if data.exceeds_income_threshold %}
+                          <span class="threshold-warning">⚠ > 70%</span>
+                        {% endif %}
+                      </td>
+                      <td class="{% if data.exceeds_days_threshold %}critical{% endif %}">
+                        {{ data.engagement_days }} {{ 'days'|t }}
+                        {% if data.exceeds_days_threshold %}
+                          <span class="threshold-warning">⚠ > 130</span>
+                        {% endif %}
+                      </td>
+                      <td>
+                        {% if data.exceeds_income_threshold or data.exceeds_days_threshold %}
+                          <span class="status-badge status-badge--at-risk">{{ 'At Risk'|t }}</span>
+                        {% else %}
+                          <span class="status-badge status-badge--ok">{{ 'OK'|t }}</span>
+                        {% endif %}
+                      </td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+                <tfoot>
+                  <tr class="total-row">
+                    <td><strong>{{ 'Total'|t }}</strong></td>
+                    <td class="amount"><strong>{{ compliance.independence_test.total_income|number_format(2, '.', ',') }} RSD</strong></td>
+                    <td colspan="3"></td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          {% endif %}
+
+          {# Suggestions #}
+          {% if compliance.independence_test.suggestions %}
+            <div class="bl-compliance__suggestions">
+              <h3>{{ 'Suggestions to Maintain Compliance'|t }}</h3>
+              {% for suggestion in compliance.independence_test.suggestions %}
+                <div class="bl-compliance__suggestion">
+                  <span class="icon">💡</span>
+                  <div class="content">
+                    <strong>{{ suggestion.client }}:</strong> {{ suggestion.message }}
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+
+        {% endif %}
+      </div>
+    {% endif %}
+
+  {% endif %}
+
+  {# Recent Invoices Table #}
+  <div class="bl-dashboard__recent">
+    <h2>{{ 'Recent Invoices'|t }}</h2>
+
+    {% if stats.recent_invoices %}
+      <table class="bl-dashboard__table">
+        <thead>
+          <tr>
+            <th>{{ 'Invoice #'|t }}</th>
+            <th>{{ 'Client'|t }}</th>
+            <th>{{ 'Date'|t }}</th>
+            <th>{{ 'Status'|t }}</th>
+            <th>{{ 'Amount'|t }}</th>
+            <th>{{ 'Actions'|t }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for invoice in stats.recent_invoices %}
+            <tr>
+              <td class="invoice-number">{{ invoice.number }}</td>
+              <td>{{ invoice.client }}</td>
+              <td>{{ invoice.date }}</td>
+              <td>
+                <span class="status-badge status-badge--{{ invoice.status }}">
+                  {{ invoice.status|capitalize }}
+                </span>
+              </td>
+              <td class="amount">
+                {{ invoice.total|number_format(2, '.', ',') }}
+                <span class="currency">{{ invoice.currency }}</span>
+              </td>
+              <td>
+                <a href="{{ invoice.url }}" class="button button--small">
+                  {{ 'View'|t }}
+                </a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="bl-dashboard__empty">{{ 'No invoices found.'|t }}</p>
+    {% endif %}
+
+    <div class="bl-dashboard__actions">
+      <a href="/admin/business-ledger/invoices" class="button">
+        {{ 'View All Invoices'|t }}
+      </a>
+      <a href="/admin/business-ledger/invoice/add" class="button button--primary">
+        {{ 'Create New Invoice'|t }}
+      </a>
+    </div>
+  </div>
+
+  {# Quick Links #}
+  <div class="bl-dashboard__quick-links">
+    <h2>{{ 'Quick Links'|t }}</h2>
+    <div class="bl-dashboard__links-grid">
+      <a href="/admin/business-ledger/clients" class="bl-dashboard__link-card">
+        <span class="icon">👥</span>
+        <span class="title">{{ 'Manage Clients'|t }}</span>
+      </a>
+      <a href="/admin/business-ledger/client/add" class="bl-dashboard__link-card">
+        <span class="icon">➕</span>
+        <span class="title">{{ 'Add Client'|t }}</span>
+      </a>
+      <a href="/admin/business-ledger/settings" class="bl-dashboard__link-card">
+        <span class="icon">⚙</span>
+        <span class="title">{{ 'Settings'|t }}</span>
+      </a>
+    </div>
+  </div>
+
+</div>

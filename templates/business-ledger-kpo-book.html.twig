@@ -1,0 +1,110 @@
+{#
+/**
+ * @file
+ * Template for KPO Book (KPO knjiga - Tax Inspection Book).
+ *
+ * Available variables:
+ * - rows: Array of invoice rows with columns: number, date, invoice_number, products, services, total.
+ * - year: The selected year.
+ * - year_options: Array of available years for filtering.
+ * - total_services: Total income from services.
+ * - total_products: Total income from products.
+ * - grand_total: Grand total of all income.
+ */
+#}
+{{ attach_library('business_ledger/kpo-book') }}
+{{ attach_library('business_ledger/navigation') }}
+
+{{ include('@business_ledger/business-ledger-navigation.html.twig') }}
+
+<div class="bl-kpo-book">
+
+  {# Header with year filter - Hide when printing #}
+  <div class="bl-kpo-header no-print">
+    <h1>{{ 'KPO Book (Tax Inspection)'|t }}</h1>
+    <div class="bl-kpo-header__actions">
+      <form method="get" action="{{ path('business_ledger.kpo_book') }}" class="bl-kpo-year-filter">
+        <label for="year-select">{{ 'Year:'|t }}</label>
+        <select name="year" id="year-select" onchange="this.form.submit()">
+          {% for value, label in year_options %}
+            <option value="{{ value }}" {% if value == year %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </form>
+      <button onclick="window.print()" class="bl-button bl-button--primary">
+        {{ 'Print'|t }}
+      </button>
+    </div>
+  </div>
+
+  {# Print header - Only visible when printing #}
+  <div class="bl-kpo-print-header print-only">
+    <h1>{{ 'KPO BOOK (Tax Inspection Book)'|t }}</h1>
+    <p class="bl-kpo-year">{{ 'Year:'|t }} {{ year }}</p>
+    <p class="bl-kpo-date">{{ 'Printed:'|t }} {{ 'now'|date('Y-m-d H:i') }}</p>
+  </div>
+
+  {# KPO Table #}
+  <div class="bl-kpo-table-wrapper">
+    <table class="bl-kpo-table">
+      <thead>
+        <tr>
+          <th class="bl-kpo-col-number">{{ 'No.'|t }}</th>
+          <th class="bl-kpo-col-date">{{ 'Date'|t }}<br/>{{ 'Invoice #'|t }}</th>
+          <th class="bl-kpo-col-products">{{ 'Income from Products'|t }}<br/>({{ 'RSD'|t }})</th>
+          <th class="bl-kpo-col-services">{{ 'Income from Services'|t }}<br/>({{ 'RSD'|t }})</th>
+          <th class="bl-kpo-col-total">{{ 'Total'|t }}<br/>({{ 'RSD'|t }})</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% if rows|length > 0 %}
+          {% for row in rows %}
+            <tr>
+              <td class="bl-kpo-col-number">{{ row.number }}</td>
+              <td class="bl-kpo-col-date">
+                {{ row.date }}<br/>
+                <span class="bl-kpo-invoice-number">{{ row.invoice_number }}</span>
+              </td>
+              <td class="bl-kpo-col-products bl-kpo-amount">
+                {{ row.products == 0 ? '-' : row.products|number_format(2, '.', ',') }}
+              </td>
+              <td class="bl-kpo-col-services bl-kpo-amount">
+                {{ row.services|number_format(2, '.', ',') }}
+              </td>
+              <td class="bl-kpo-col-total bl-kpo-amount">
+                {{ row.total|number_format(2, '.', ',') }}
+              </td>
+            </tr>
+          {% endfor %}
+        {% else %}
+          <tr>
+            <td colspan="5" class="bl-kpo-empty">
+              {{ 'No invoices found for year'|t }} {{ year }}.
+            </td>
+          </tr>
+        {% endif %}
+      </tbody>
+      <tfoot>
+        <tr class="bl-kpo-total-row">
+          <td colspan="2" class="bl-kpo-total-label">{{ 'TOTAL:'|t }}</td>
+          <td class="bl-kpo-amount bl-kpo-total-amount">
+            {{ total_products == 0 ? '-' : total_products|number_format(2, '.', ',') }}
+          </td>
+          <td class="bl-kpo-amount bl-kpo-total-amount">
+            {{ total_services|number_format(2, '.', ',') }}
+          </td>
+          <td class="bl-kpo-amount bl-kpo-total-amount">
+            {{ grand_total|number_format(2, '.', ',') }}
+          </td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+
+  {# Info text - Hide when printing #}
+  <div class="bl-kpo-info no-print">
+    <p>{{ 'This table shows all invoices issued during the calendar year'|t }} {{ year }}.</p>
+    <p>{{ 'KPO Book (KPO knjiga) is used for tax inspection purposes in accordance with Serbian tax regulations.'|t }}</p>
+  </div>
+
+</div>

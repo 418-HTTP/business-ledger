@@ -1,0 +1,206 @@
+{#
+/**
+ * @file
+ * Default theme implementation to display an invoice.
+ *
+ * Available variables:
+ * - invoice: The invoice entity.
+ * - content: All invoice content items.
+ * - attributes: HTML attributes for the containing element.
+ *
+ * @ingroup themeable
+ */
+#}
+{{ attach_library('business_ledger/entity-pages') }}
+{{ attach_library('business_ledger/navigation') }}
+{{ attach_library('business_ledger/invoice-print') }}
+
+{{ include('@business_ledger/business-ledger-navigation.html.twig') }}
+
+<div{{ attributes.addClass('bl-entity-page') }}>
+
+  {# Company Information - No Print #}
+  {% if company.name %}
+  <div class="bl-company-info no-print" style="background: linear-gradient(135deg, #f8f9ff 0%, #fff 100%); padding: 20px; border-radius: 8px; margin-bottom: 20px; border-left: 4px solid #667eea;">
+    <h2 style="margin: 0 0 10px 0; color: #667eea; font-size: 20px;">{{ company.name }}</h2>
+    <div style="color: #666; font-size: 14px; line-height: 1.6;">
+      {% if company.address %}{{ company.address }}<br/>{% endif %}
+      {% if company.postal_code or company.city %}
+        {{ company.postal_code }} {{ company.city }}<br/>
+      {% endif %}
+      {% if company.country %}{{ company.country }}<br/>{% endif %}
+      {% if company.tax_id %}<strong>{{ 'PIB:'|t }}</strong> {{ company.tax_id }} {% endif %}
+      {% if company.registration_number %}<strong>{{ 'MB:'|t }}</strong> {{ company.registration_number }}<br/>{% endif %}
+      {% if company.email %}{{ company.email }} {% endif %}
+      {% if company.phone %}{{ company.phone }}{% endif %}
+    </div>
+  </div>
+  {% endif %}
+
+  {# Header #}
+  <div class="bl-entity-header">
+    <h1>{{ 'Invoice'|t }} {{ invoice.invoice_number.value }}</h1>
+    <div class="bl-entity-header__actions">
+      <a href="{{ path('entity.bl_invoice.edit_form', {'bl_invoice': invoice.id()}) }}" class="bl-button">{{ 'Edit'|t }}</a>
+      <a href="{{ path('entity.bl_invoice.collection') }}" class="bl-button">{{ 'Back to List'|t }}</a>
+    </div>
+  </div>
+
+  {# Main Content #}
+  <div class="bl-entity-detail">
+
+    {# Invoice Information #}
+    <div class="bl-entity-detail__section">
+      <h2 class="bl-entity-detail__section-title">{{ 'Invoice Information'|t }}</h2>
+      <div class="bl-entity-detail__fields">
+        <div class="bl-entity-detail__field">
+          <div class="bl-entity-detail__field-label">{{ 'Invoice Number'|t }}</div>
+          <div class="bl-entity-detail__field-value bl-entity-detail__field-value--large">
+            {{ invoice.invoice_number.value }}
+          </div>
+        </div>
+        <div class="bl-entity-detail__field">
+          <div class="bl-entity-detail__field-label">{{ 'Status'|t }}</div>
+          <div class="bl-entity-detail__field-value">
+            <span class="bl-status-badge bl-status-badge--{{ invoice.status.value }}">
+              {{ invoice.status.value|capitalize }}
+            </span>
+          </div>
+        </div>
+        <div class="bl-entity-detail__field">
+          <div class="bl-entity-detail__field-label">{{ 'Currency'|t }}</div>
+          <div class="bl-entity-detail__field-value">{{ invoice.currency.value }}</div>
+        </div>
+        {% if invoice.apply_vat.value %}
+        <div class="bl-entity-detail__field">
+          <div class="bl-entity-detail__field-label">{{ 'VAT Applied'|t }}</div>
+          <div class="bl-entity-detail__field-value">{{ 'Yes'|t }}</div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    {# Client Information #}
+    {% if invoice.client_id.entity %}
+    <div class="bl-entity-detail__section">
+      <h2 class="bl-entity-detail__section-title">{{ 'Client Information'|t }}</h2>
+      <div class="bl-entity-detail__fields">
+        <div class="bl-entity-detail__field">
+          <div class="bl-entity-detail__field-label">{{ 'Client Name'|t }}</div>
+          <div class="bl-entity-detail__field-value">
+            <a href="{{ path('entity.bl_client.canonical', {'bl_client': invoice.client_id.entity.id()}) }}">
+              {{ invoice.client_id.entity.label() }}
+            </a>
+          </div>
+        </div>
+        {% if invoice.client_id.entity.email.value %}
+        <div class="bl-entity-detail__field">
+          <div class="bl-entity-detail__field-label">{{ 'Email'|t }}</div>
+          <div class="bl-entity-detail__field-value">{{ invoice.client_id.entity.email.value }}</div>
+        </div>
+        {% endif %}
+        {% if invoice.client_id.entity.tax_id.value %}
+        <div class="bl-entity-detail__field">
+          <div class="bl-entity-detail__field-label">{{ 'Tax ID'|t }}</div>
+          <div class="bl-entity-detail__field-value">{{ invoice.client_id.entity.tax_id.value }}</div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+
+    {# Service Period #}
+    {% if invoice.period_start.value or invoice.period_end.value %}
+    <div class="bl-entity-detail__section bl-entity-detail__section--highlight">
+      <h2 class="bl-entity-detail__section-title">{{ 'Service Period'|t }}</h2>
+      <div class="bl-entity-detail__fields">
+        {% if invoice.period_start.value %}
+        <div class="bl-entity-detail__field">
+          <div class="bl-entity-detail__field-label">{{ 'Period Start'|t }}</div>
+          <div class="bl-entity-detail__field-value">{{ invoice.period_start.value }}</div>
+        </div>
+        {% endif %}
+        {% if invoice.period_end.value %}
+        <div class="bl-entity-detail__field">
+          <div class="bl-entity-detail__field-label">{{ 'Period End'|t }}</div>
+          <div class="bl-entity-detail__field-value">{{ invoice.period_end.value }}</div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+
+    {# Dates and Payment #}
+    <div class="bl-entity-detail__section">
+      <h2 class="bl-entity-detail__section-title">{{ 'Dates & Payment'|t }}</h2>
+      <div class="bl-entity-detail__fields">
+        <div class="bl-entity-detail__field">
+          <div class="bl-entity-detail__field-label">{{ 'Invoice Date'|t }}</div>
+          <div class="bl-entity-detail__field-value">{{ invoice.invoice_date.value }}</div>
+        </div>
+        <div class="bl-entity-detail__field">
+          <div class="bl-entity-detail__field-label">{{ 'Due Date'|t }}</div>
+          <div class="bl-entity-detail__field-value">{{ invoice.due_date.value ?: 'Not set'|t }}</div>
+        </div>
+        {% if invoice.payment_date.value %}
+        <div class="bl-entity-detail__field">
+          <div class="bl-entity-detail__field-label">{{ 'Payment Date'|t }}</div>
+          <div class="bl-entity-detail__field-value">{{ invoice.payment_date.value }}</div>
+        </div>
+        {% endif %}
+        {% if invoice.payment_method.value %}
+        <div class="bl-entity-detail__field">
+          <div class="bl-entity-detail__field-label">{{ 'Payment Method'|t }}</div>
+          <div class="bl-entity-detail__field-value">{{ invoice.payment_method.value|capitalize|replace({'_': ' '}) }}</div>
+        </div>
+        {% endif %}
+        {% if invoice.place_of_issue.value %}
+        <div class="bl-entity-detail__field">
+          <div class="bl-entity-detail__field-label">{{ 'Place of Issue'|t }}</div>
+          <div class="bl-entity-detail__field-value">{{ invoice.place_of_issue.value }}</div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    {# Notes #}
+    {% if invoice.notes.value %}
+    <div class="bl-entity-detail__section">
+      <h2 class="bl-entity-detail__section-title">{{ 'Notes / Terms'|t }}</h2>
+      <div class="bl-entity-detail__field-value">
+        {{ invoice.notes.value|nl2br }}
+      </div>
+    </div>
+    {% endif %}
+
+    {# Exchange Rate Info (for non-RSD) #}
+    {% if invoice.currency.value != 'RSD' and invoice.exchange_rate.value %}
+    <div class="bl-entity-detail__section">
+      <h2 class="bl-entity-detail__section-title">{{ 'Currency Conversion'|t }}</h2>
+      <div class="bl-entity-detail__fields">
+        <div class="bl-entity-detail__field">
+          <div class="bl-entity-detail__field-label">{{ 'Exchange Rate'|t }}</div>
+          <div class="bl-entity-detail__field-value">1 {{ invoice.currency.value }} = {{ invoice.exchange_rate.value|number_format(4) }} RSD</div>
+        </div>
+        <div class="bl-entity-detail__field">
+          <div class="bl-entity-detail__field-label">{{ 'RSD Equivalent'|t }}</div>
+          <div class="bl-entity-detail__field-value">{{ invoice.rsd_equivalent.value|number_format(2, '.', ',') }} RSD</div>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    {# Action Buttons #}
+    <div class="bl-actions">
+      <a href="{{ path('business_ledger.invoice.send_email', {'bl_invoice': invoice.id()}) }}" class="bl-button bl-button--primary">
+        {{ 'Send to Client'|t }}
+      </a>
+      <button onclick="window.print()" class="bl-button bl-button--primary">{{ 'Print'|t }}</button>
+      <a href="{{ path('entity.bl_invoice.edit_form', {'bl_invoice': invoice.id()}) }}" class="bl-button">{{ 'Edit Invoice'|t }}</a>
+      <a href="{{ path('entity.bl_invoice.delete_form', {'bl_invoice': invoice.id()}) }}" class="bl-button bl-button--danger">{{ 'Delete'|t }}</a>
+      <a href="{{ path('entity.bl_invoice.collection') }}" class="bl-button">{{ 'Back to Invoices'|t }}</a>
+    </div>
+
+  </div>
+
+</div>

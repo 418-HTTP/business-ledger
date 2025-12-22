@@ -1,0 +1,141 @@
+{#
+/**
+ * @file
+ * Default theme implementation to display a client.
+ *
+ * Available variables:
+ * - client: The client entity.
+ * - content: All client content items.
+ * - attributes: HTML attributes for the containing element.
+ *
+ * @ingroup themeable
+ */
+#}
+{{ attach_library('business_ledger/entity-pages') }}
+{{ attach_library('business_ledger/navigation') }}
+
+{{ include('@business_ledger/business-ledger-navigation.html.twig') }}
+
+<div{{ attributes.addClass('bl-entity-page') }}>
+
+  {# Header #}
+  <div class="bl-entity-header">
+    <h1>{{ client.label() }}</h1>
+    <div class="bl-entity-header__actions">
+      <a href="{{ path('entity.bl_invoice.add_form') }}?client={{ client.id() }}" class="bl-button bl-button--primary">{{ 'Create Invoice'|t }}</a>
+      <a href="{{ path('entity.bl_client.edit_form', {'bl_client': client.id()}) }}" class="bl-button">{{ 'Edit'|t }}</a>
+      <a href="{{ path('entity.bl_client.collection') }}" class="bl-button">{{ 'Back to List'|t }}</a>
+    </div>
+  </div>
+
+  {# Main Content #}
+  <div class="bl-entity-detail">
+
+    {# Contact Information #}
+    <div class="bl-entity-detail__section">
+      <h2 class="bl-entity-detail__section-title">{{ 'Contact Information'|t }}</h2>
+      <div class="bl-entity-detail__fields">
+        <div class="bl-entity-detail__field">
+          <div class="bl-entity-detail__field-label">{{ 'Name'|t }}</div>
+          <div class="bl-entity-detail__field-value bl-entity-detail__field-value--large">
+            {{ client.name.value }}
+          </div>
+        </div>
+        {% if client.email.value %}
+        <div class="bl-entity-detail__field">
+          <div class="bl-entity-detail__field-label">{{ 'Email'|t }}</div>
+          <div class="bl-entity-detail__field-value">
+            <a href="mailto:{{ client.email.value }}">{{ client.email.value }}</a>
+          </div>
+        </div>
+        {% endif %}
+        {% if client.phone.value %}
+        <div class="bl-entity-detail__field">
+          <div class="bl-entity-detail__field-label">{{ 'Phone'|t }}</div>
+          <div class="bl-entity-detail__field-value">
+            <a href="tel:{{ client.phone.value }}">{{ client.phone.value }}</a>
+          </div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    {# Address Information #}
+    <div class="bl-entity-detail__section">
+      <h2 class="bl-entity-detail__section-title">{{ 'Address'|t }}</h2>
+      <div class="bl-entity-detail__fields">
+        {% if client.street_address.value %}
+        <div class="bl-entity-detail__field">
+          <div class="bl-entity-detail__field-label">{{ 'Street Address'|t }}</div>
+          <div class="bl-entity-detail__field-value">{{ client.street_address.value }}</div>
+        </div>
+        {% endif %}
+        {% if client.city.value %}
+        <div class="bl-entity-detail__field">
+          <div class="bl-entity-detail__field-label">{{ 'City'|t }}</div>
+          <div class="bl-entity-detail__field-value">{{ client.city.value }}</div>
+        </div>
+        {% endif %}
+        {% if client.postal_code.value %}
+        <div class="bl-entity-detail__field">
+          <div class="bl-entity-detail__field-label">{{ 'Postal Code'|t }}</div>
+          <div class="bl-entity-detail__field-value">{{ client.postal_code.value }}</div>
+        </div>
+        {% endif %}
+        {% if client.country.value %}
+        <div class="bl-entity-detail__field">
+          <div class="bl-entity-detail__field-label">{{ 'Country'|t }}</div>
+          <div class="bl-entity-detail__field-value">{{ client.country.value }}</div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    {# Business Information #}
+    <div class="bl-entity-detail__section">
+      <h2 class="bl-entity-detail__section-title">{{ 'Business Information'|t }}</h2>
+      <div class="bl-entity-detail__fields">
+        {% if client.tax_id.value %}
+        <div class="bl-entity-detail__field">
+          <div class="bl-entity-detail__field-label">{{ 'Tax ID (PIB)'|t }}</div>
+          <div class="bl-entity-detail__field-value bl-entity-detail__field-value--highlight">
+            {{ client.tax_id.value }}
+          </div>
+        </div>
+        {% endif %}
+        {% if client.company_id.value %}
+        <div class="bl-entity-detail__field">
+          <div class="bl-entity-detail__field-label">{{ 'Company ID (MB)'|t }}</div>
+          <div class="bl-entity-detail__field-value">{{ client.company_id.value }}</div>
+        </div>
+        {% endif %}
+        {% if client.bank_account.value %}
+        <div class="bl-entity-detail__field">
+          <div class="bl-entity-detail__field-label">{{ 'Bank Account'|t }}</div>
+          <div class="bl-entity-detail__field-value">{{ client.bank_account.value }}</div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    {# Notes #}
+    {% if client.notes.value %}
+    <div class="bl-entity-detail__section">
+      <h2 class="bl-entity-detail__section-title">{{ 'Notes'|t }}</h2>
+      <div class="bl-entity-detail__field-value">
+        {{ client.notes.value|nl2br }}
+      </div>
+    </div>
+    {% endif %}
+
+    {# Action Buttons #}
+    <div class="bl-actions">
+      <a href="{{ path('entity.bl_invoice.add_form') }}?client={{ client.id() }}" class="bl-button bl-button--primary">{{ 'Create Invoice for this Client'|t }}</a>
+      <a href="{{ path('entity.bl_client.edit_form', {'bl_client': client.id()}) }}" class="bl-button">{{ 'Edit Client'|t }}</a>
+      <a href="{{ path('entity.bl_client.delete_form', {'bl_client': client.id()}) }}" class="bl-button bl-button--danger">{{ 'Delete'|t }}</a>
+      <a href="{{ path('entity.bl_client.collection') }}" class="bl-button">{{ 'Back to Clients'|t }}</a>
+    </div>
+
+  </div>
+
+</div>

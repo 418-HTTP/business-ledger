@@ -1,0 +1,60 @@
+{#
+/**
+ * @file
+ * Template for Business Ledger navigation tabs.
+ *
+ * Available variables:
+ * - current_route: The current route name.
+ */
+#}
+
+{% set current_path = path('<current>') %}
+{% set dashboard_active = current_path == '/admin/business-ledger' %}
+{% set kpo_active = current_path starts with '/admin/business-ledger/kpo-book' %}
+{% set invoices_active = current_path starts with '/admin/content/bl-invoice' or 'bl_invoice' in current_path %}
+{% set clients_active = current_path starts with '/admin/content/bl-client' or 'bl_client' in current_path %}
+
+<nav class="bl-navigation">
+  <div class="bl-navigation__container">
+    <div class="bl-navigation__brand">
+      <span class="bl-navigation__icon">💼</span>
+      <span class="bl-navigation__title">{{ 'Business Ledger'|t }}</span>
+    </div>
+    <ul class="bl-navigation__tabs">
+      <li class="bl-navigation__tab{% if dashboard_active %} bl-navigation__tab--active{% endif %}">
+        <a href="{{ path('business_ledger.dashboard') }}" class="bl-navigation__link">
+          <span class="bl-navigation__link-icon">📊</span>
+          <span class="bl-navigation__link-text">{{ 'Dashboard'|t }}</span>
+        </a>
+      </li>
+      <li class="bl-navigation__tab{% if invoices_active %} bl-navigation__tab--active{% endif %}">
+        <a href="{{ path('entity.bl_invoice.collection') }}" class="bl-navigation__link">
+          <span class="bl-navigation__link-icon">📄</span>
+          <span class="bl-navigation__link-text">{{ 'Invoices'|t }}</span>
+        </a>
+      </li>
+      <li class="bl-navigation__tab{% if clients_active %} bl-navigation__tab--active{% endif %}">
+        <a href="{{ path('entity.bl_client.collection') }}" class="bl-navigation__link">
+          <span class="bl-navigation__link-icon">👥</span>
+          <span class="bl-navigation__link-text">{{ 'Clients'|t }}</span>
+        </a>
+      </li>
+      <li class="bl-navigation__tab{% if kpo_active %} bl-navigation__tab--active{% endif %}">
+        <a href="{{ path('business_ledger.kpo_book') }}" class="bl-navigation__link">
+          <span class="bl-navigation__link-icon">📖</span>
+          <span class="bl-navigation__link-text">{{ 'KPO Book'|t }}</span>
+        </a>
+      </li>
+    </ul>
+    <div class="bl-navigation__actions">
+      <a href="{{ path('entity.bl_invoice.add_form') }}" class="bl-navigation__button bl-navigation__button--primary">
+        <span class="bl-navigation__button-icon">+</span>
+        {{ 'New Invoice'|t }}
+      </a>
+      <a href="{{ path('entity.bl_client.add_form') }}" class="bl-navigation__button">
+        <span class="bl-navigation__button-icon">+</span>
+        {{ 'New Client'|t }}
+      </a>
+    </div>
+  </div>
+</nav>

@@ -1,0 +1,26 @@
+{#
+/**
+ * @file
+ * Plain text email template for invoice notifications.
+ *
+ * Available variables:
+ * - invoice: The invoice entity.
+ * - client: The client entity.
+ * - company: Company information array.
+ * - invoice_url: URL to view the invoice online.
+ */
+#}
+<p>Hello {{ client.label() }},</p>
+
+<p>Your invoice {{ invoice.invoice_number.value }} is ready.</p>
+
+<p><strong>Invoice Details:</strong><br>
+Invoice Number: {{ invoice.invoice_number.value }}<br>
+Invoice Date: {{ invoice.invoice_date.value }}<br>
+{% if invoice.due_date.value %}Due Date: {{ invoice.due_date.value }}<br>{% endif %}
+Total Amount: {{ invoice.getTotalAmount()|number_format(2, '.', ',') }} {{ invoice.currency.value }}</p>
+
+<p><a href="{{ invoice_url }}">View Invoice Online</a></p>
+
+<p>Thank you,<br>
+{{ company.name }}</p>
