@@ -33,8 +33,11 @@ The primary use cases for this module are:
 - Service period tracking (from-to dates)
 - Multiple invoice statuses (draft, sent, paid, overdue, cancelled)
 - Payment tracking (payment date, payment method)
-- VAT support
-- Beautiful, printable invoice layout
+- VAT support (flat-rate taxpayer exemption text by default)
+- Professional bilingual (SR/EN) invoice layout for print and PDF
+- PDF generation via DomPDF with A4 page sizing
+- EUR invoices include full SWIFT payment instructions (56A/57A/59)
+- NBS exchange rate display on non-RSD invoices
 
 ### Email Notifications
 - Send invoices to clients directly from the system
@@ -191,8 +194,26 @@ No configuration is required - the module handles this automatically.
 
 1. Open an invoice detail page
 2. Click "Print" button or use browser's print function (Ctrl+P)
-3. Professional print layout is automatically applied
-4. Navigation and action buttons are hidden when printing
+3. Professional bilingual (Serbian/English) print layout is applied
+4. Print view includes: header banner, issuer/invoice details, client info, line items table, totals, payment info, notes, NBS exchange rate (non-RSD), signatures
+5. EUR invoices show full SWIFT payment instructions (intermediary bank, account institution, beneficiary)
+6. Layout is optimized for A4 paper (12mm/15mm margins)
+
+### PDF Generation
+
+1. PDF invoices are generated via DomPDF with the same professional layout
+2. PDFs match the print view design: navy header, bilingual labels, SWIFT instructions for EUR
+3. Company settings (including EUR bank details) are pulled from Business Ledger Settings
+
+### Configuring EUR Payment Instructions
+
+1. Navigate to Business Ledger Settings
+2. Expand "EUR Payment Instructions" section
+3. Fill in SWIFT fields:
+   - 56A: Intermediary bank name and SWIFT code
+   - 57A: Your bank name and SWIFT code
+   - 59: Your IBAN for EUR payments
+4. These details appear automatically on EUR invoices (both print and PDF)
 
 ## TECHNICAL DETAILS
 
@@ -276,13 +297,11 @@ For developers working on this module:
 ## ROADMAP
 
 Future planned features:
-- PDF invoice generation with custom templates
 - Bulk invoice operations
 - Advanced reporting and analytics
 - Client portal for viewing invoices
 - Payment gateway integration
 - Recurring invoices
-- Invoice templates with custom branding
 - Export to accounting software
 - E-invoice integration (SEF system for Serbia)
 
