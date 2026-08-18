@@ -1,4 +1,4 @@
-business_ledger.settings:
+finbusiness_ledger.settings:
   type: config_object
   label: 'Business Ledger settings'
   mapping:
@@ -8,3 +8,54 @@ business_ledger.settings:
     vat_rate:
       type: integer
       label: 'VAT rate percentage'
+    company_name:
+      type: string
+      label: 'Company name'
+    company_address:
+      type: string
+      label: 'Company street address'
+    company_city:
+      type: string
+      label: 'Company city'
+    company_postal_code:
+      type: string
+      label: 'Company postal code'
+    company_country:
+      type: string
+      label: 'Company country'
+    company_tax_id:
+      type: string
+      label: 'Company tax ID (PIB)'
+    company_registration_number:
+      type: string
+      label: 'Company registration number (MB)'
+    company_bank_account:
+      type: string
+      label: 'Company bank account'
+    company_email:
+      type: string
+      label: 'Company email'
+    company_phone:
+      type: string
+      label: 'Company phone'
+    company_website:
+      type: string
+      label: 'Company website'
+    company_eur_intermediary_bank:
+      type: string
+      label: 'EUR intermediary bank name'
+    company_eur_intermediary_swift:
+      type: string
+      label: 'EUR intermediary SWIFT code'
+    company_eur_bank:
+      type: string
+      label: 'EUR bank name'
+    company_eur_swift:
+      type: string
+      label: 'EUR bank SWIFT/BIC'
+    company_eur_iban:
+      type: string
+      label: 'EUR beneficiary IBAN'
+    invoice_footer_text:
+      type: string
+      label: 'Invoice footer text'

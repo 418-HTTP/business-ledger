@@ -93,10 +93,58 @@ class BusinessLedgerSettingsForm extends ConfigFormBase {
 
     $form['company_info']['company_bank_account'] = [
       '#type' => 'textfield',
-      '#title' => $this->t('Bank Account'),
-      '#description' => $this->t('Your company bank account number for receiving payments.'),
+      '#title' => $this->t('Bank Account (RSD)'),
+      '#description' => $this->t('Your company bank account number for receiving RSD payments.'),
       '#default_value' => $config->get('company_bank_account') ?: '',
       '#maxlength' => 100,
+    ];
+
+    // EUR Payment Information section
+    $form['eur_payment'] = [
+      '#type' => 'details',
+      '#title' => $this->t('EUR Payment Instructions'),
+      '#description' => $this->t('SWIFT payment instructions for receiving EUR payments. Shown on EUR invoices.'),
+      '#open' => FALSE,
+    ];
+
+    $form['eur_payment']['company_eur_intermediary_bank'] = [
+      '#type' => 'textfield',
+      '#title' => $this->t('56A: Intermediary Bank'),
+      '#description' => $this->t('Intermediary/correspondent bank name (e.g., COMMERZBANK AG, FRANKFURT AM MAIN).'),
+      '#default_value' => $config->get('company_eur_intermediary_bank') ?: '',
+      '#maxlength' => 255,
+    ];
+
+    $form['eur_payment']['company_eur_intermediary_swift'] = [
+      '#type' => 'textfield',
+      '#title' => $this->t('56A: Intermediary SWIFT Code'),
+      '#description' => $this->t('SWIFT code of the intermediary bank.'),
+      '#default_value' => $config->get('company_eur_intermediary_swift') ?: '',
+      '#maxlength' => 20,
+    ];
+
+    $form['eur_payment']['company_eur_bank'] = [
+      '#type' => 'textfield',
+      '#title' => $this->t('57A: Account with Institution (Bank Name)'),
+      '#description' => $this->t('Your bank name (e.g., OTP BANKA SRBIJA).'),
+      '#default_value' => $config->get('company_eur_bank') ?: '',
+      '#maxlength' => 255,
+    ];
+
+    $form['eur_payment']['company_eur_swift'] = [
+      '#type' => 'textfield',
+      '#title' => $this->t('57A: Bank SWIFT Code'),
+      '#description' => $this->t('SWIFT/BIC code of your bank.'),
+      '#default_value' => $config->get('company_eur_swift') ?: '',
+      '#maxlength' => 20,
+    ];
+
+    $form['eur_payment']['company_eur_iban'] = [
+      '#type' => 'textfield',
+      '#title' => $this->t('59: Beneficiary Account (IBAN)'),
+      '#description' => $this->t('Your IBAN for EUR payments.'),
+      '#default_value' => $config->get('company_eur_iban') ?: '',
+      '#maxlength' => 50,
     ];
 
     $form['company_info']['company_email'] = [
@@ -173,6 +221,11 @@ class BusinessLedgerSettingsForm extends ConfigFormBase {
       ->set('company_tax_id', $form_state->getValue('company_tax_id'))
       ->set('company_registration_number', $form_state->getValue('company_registration_number'))
       ->set('company_bank_account', $form_state->getValue('company_bank_account'))
+      ->set('company_eur_intermediary_bank', $form_state->getValue('company_eur_intermediary_bank'))
+      ->set('company_eur_intermediary_swift', $form_state->getValue('company_eur_intermediary_swift'))
+      ->set('company_eur_bank', $form_state->getValue('company_eur_bank'))
+      ->set('company_eur_swift', $form_state->getValue('company_eur_swift'))
+      ->set('company_eur_iban', $form_state->getValue('company_eur_iban'))
       ->set('company_email', $form_state->getValue('company_email'))
       ->set('company_phone', $form_state->getValue('company_phone'))
       ->set('company_website', $form_state->getValue('company_website'))
