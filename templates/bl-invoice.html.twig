@@ -7,6 +7,9 @@
  * - invoice: The invoice entity.
  * - content: All invoice content items.
  * - attributes: HTML attributes for the containing element.
+ * - company: Company information array.
+ * - footer_text: Optional footer text.
+ * - line_items: Array of line item entities.
  *
  * @ingroup themeable
  */
@@ -14,193 +17,494 @@
 {{ attach_library('business_ledger/entity-pages') }}
 {{ attach_library('business_ledger/navigation') }}
 {{ attach_library('business_ledger/invoice-print') }}
+{{ attach_library('business_ledger/invoice-web') }}
 
 {{ include('@business_ledger/business-ledger-navigation.html.twig') }}
 
 <div{{ attributes.addClass('bl-entity-page') }}>
 
-  {# Company Information - No Print #}
-  {% if company.name %}
-  <div class="bl-company-info no-print" style="background: linear-gradient(135deg, #f8f9ff 0%, #fff 100%); padding: 20px; border-radius: 8px; margin-bottom: 20px; border-left: 4px solid #667eea;">
-    <h2 style="margin: 0 0 10px 0; color: #667eea; font-size: 20px;">{{ company.name }}</h2>
-    <div style="color: #666; font-size: 14px; line-height: 1.6;">
-      {% if company.address %}{{ company.address }}<br/>{% endif %}
-      {% if company.postal_code or company.city %}
-        {{ company.postal_code }} {{ company.city }}<br/>
-      {% endif %}
-      {% if company.country %}{{ company.country }}<br/>{% endif %}
-      {% if company.tax_id %}<strong>{{ 'PIB:'|t }}</strong> {{ company.tax_id }} {% endif %}
-      {% if company.registration_number %}<strong>{{ 'MB:'|t }}</strong> {{ company.registration_number }}<br/>{% endif %}
-      {% if company.email %}{{ company.email }} {% endif %}
-      {% if company.phone %}{{ company.phone }}{% endif %}
-    </div>
-  </div>
-  {% endif %}
+  {# ==================== SCREEN VIEW (hidden on print) ==================== #}
+  <div class="bl-screen-only">
+    {% set client = invoice.client_id.entity %}
+    {% set cur = invoice.currency.value %}
+    {% set is_eur = cur == 'EUR' %}
 
-  {# Header #}
-  <div class="bl-entity-header">
-    <h1>{{ 'Invoice'|t }} {{ invoice.invoice_number.value }}</h1>
-    <div class="bl-entity-header__actions">
-      <a href="{{ path('entity.bl_invoice.edit_form', {'bl_invoice': invoice.id()}) }}" class="bl-button">{{ 'Edit'|t }}</a>
-      <a href="{{ path('entity.bl_invoice.collection') }}" class="bl-button">{{ 'Back to List'|t }}</a>
-    </div>
-  </div>
+    <div class="bl-invoice-web">
 
-  {# Main Content #}
-  <div class="bl-entity-detail">
-
-    {# Invoice Information #}
-    <div class="bl-entity-detail__section">
-      <h2 class="bl-entity-detail__section-title">{{ 'Invoice Information'|t }}</h2>
-      <div class="bl-entity-detail__fields">
-        <div class="bl-entity-detail__field">
-          <div class="bl-entity-detail__field-label">{{ 'Invoice Number'|t }}</div>
-          <div class="bl-entity-detail__field-value bl-entity-detail__field-value--large">
-            {{ invoice.invoice_number.value }}
+      {# Header: title + actions #}
+      <div class="inv-head">
+        <div>
+          <h1 class="inv-head__title">{{ 'Invoice'|t }} {{ invoice.invoice_number.value }}</h1>
+          <div class="inv-head__sub">
+            {% if invoice.invoice_date.value %}{{ 'Issued'|t }} {{ invoice.invoice_date.value|date('d.m.Y.') }}{% endif %}
+            {% if invoice.due_date.value %} · {{ 'Due'|t }} {{ invoice.due_date.value|date('d.m.Y.') }}{% endif %}
           </div>
         </div>
-        <div class="bl-entity-detail__field">
-          <div class="bl-entity-detail__field-label">{{ 'Status'|t }}</div>
-          <div class="bl-entity-detail__field-value">
-            <span class="bl-status-badge bl-status-badge--{{ invoice.status.value }}">
-              {{ invoice.status.value|capitalize }}
-            </span>
+        <div class="inv-head__actions">
+          <a href="{{ path('business_ledger.invoice.send_email', {'bl_invoice': invoice.id()}) }}" class="bl-button bl-button--primary">{{ 'Send to Client'|t }}</a>
+          <button onclick="window.print()" class="bl-button bl-button--primary">{{ 'Print'|t }}</button>
+          <a href="{{ path('entity.bl_invoice.edit_form', {'bl_invoice': invoice.id()}) }}" class="bl-button">{{ 'Edit'|t }}</a>
+          <a href="{{ path('entity.bl_invoice.delete_form', {'bl_invoice': invoice.id()}) }}" class="bl-button bl-button--danger">{{ 'Delete'|t }}</a>
+          <a href="{{ path('entity.bl_invoice.collection') }}" class="bl-button">{{ 'Back to Invoices'|t }}</a>
+        </div>
+      </div>
+
+      <article class="inv-doc">
+
+        {# Issuer brand + invoice meta #}
+        <div class="inv-top">
+          <div class="inv-brand">
+            <div class="inv-brand__name">{{ company.name }}</div>
+            {% if company.registration_number %}<div class="inv-brand__sub">{{ 'MB'|t }} {{ company.registration_number }}</div>{% endif %}
+            <div class="inv-brand__id">
+              {{ company.address }}{% if company.city %}, {{ company.city }}{% endif %}{% if company.country %}, {{ company.country }}{% endif %}
+              {% if company.tax_id %}<br>PIB {{ company.tax_id }}{% endif %}
+            </div>
+          </div>
+          <div class="inv-meta">
+            <div class="inv-meta__over">{{ 'Faktura'|t }} · Invoice</div>
+            <div class="inv-meta__num">{{ invoice.invoice_number.value }}</div>
+            <div class="inv-status inv-status--{{ invoice.status.value }}">{{ invoice.status.value|capitalize }}</div>
           </div>
         </div>
-        <div class="bl-entity-detail__field">
-          <div class="bl-entity-detail__field-label">{{ 'Currency'|t }}</div>
-          <div class="bl-entity-detail__field-value">{{ invoice.currency.value }}</div>
+
+        {# Parties #}
+        <div class="inv-parties">
+          <div class="inv-party">
+            <div class="inv-label">{{ 'Izdavalac'|t }} <span>· Issued by</span></div>
+            <div class="inv-party__name">{{ company.name }}</div>
+            <p>{{ company.address }}{% if company.postal_code or company.city %}, {{ company.postal_code }} {{ company.city }}{% endif %}{% if company.country %}, {{ company.country }}{% endif %}</p>
+            {% if company.tax_id %}<p class="mono">PIB {{ company.tax_id }}</p>{% endif %}
+            {% if company.email %}<p>{{ company.email }}</p>{% endif %}
+          </div>
+          {% if client %}
+          <div class="inv-party">
+            <div class="inv-label">{{ 'Primalac'|t }} <span>· Bill to</span></div>
+            <div class="inv-party__name">{{ client.label() }}</div>
+            <p>{{ client.address.value }}{% if client.postal_code.value or client.city.value %}, {{ client.postal_code.value }} {{ client.city.value }}{% endif %}{% if client.country.value %}, {{ client.country.value }}{% endif %}</p>
+            {% if client.tax_id.value %}<p class="mono">PIB {{ client.tax_id.value }}</p>{% endif %}
+            {% if client.email.value %}<p>{{ client.email.value }}</p>{% endif %}
+          </div>
+          {% endif %}
         </div>
-        {% if invoice.apply_vat.value %}
-        <div class="bl-entity-detail__field">
-          <div class="bl-entity-detail__field-label">{{ 'VAT Applied'|t }}</div>
-          <div class="bl-entity-detail__field-value">{{ 'Yes'|t }}</div>
+
+        {# Detail chips #}
+        <div class="inv-details">
+          <div class="inv-details__item"><div class="inv-details__k">{{ 'Datum fakture'|t }} <span>· Invoice date</span></div><div class="inv-details__v">{{ invoice.invoice_date.value ? invoice.invoice_date.value|date('d.m.Y.') : '—' }}</div></div>
+          {% if invoice.period_start.value or invoice.period_end.value %}
+          <div class="inv-details__item"><div class="inv-details__k">{{ 'Datum prometa'|t }} <span>· Service period</span></div><div class="inv-details__v">{% if invoice.period_start.value %}{{ invoice.period_start.value|date('d.m.Y.') }}{% endif %}{% if invoice.period_end.value %} – {{ invoice.period_end.value|date('d.m.Y.') }}{% endif %}</div></div>
+          {% endif %}
+          {% if invoice.due_date.value %}
+          <div class="inv-details__item"><div class="inv-details__k">{{ 'Rok plaćanja'|t }} <span>· Due date</span></div><div class="inv-details__v">{{ invoice.due_date.value|date('d.m.Y.') }}</div></div>
+          {% endif %}
+          <div class="inv-details__item"><div class="inv-details__k">{{ 'Valuta'|t }} <span>· Currency</span></div><div class="inv-details__v">{{ cur }}</div></div>
+          {% if invoice.payment_method.value %}
+          <div class="inv-details__item"><div class="inv-details__k">{{ 'Plaćanje'|t }} <span>· Payment</span></div><div class="inv-details__v">{{ invoice.payment_method.value|replace({'_': ' '})|title }}</div></div>
+          {% endif %}
+        </div>
+
+        {# Line items #}
+        <table class="inv-items">
+          <thead>
+            <tr>
+              <th class="ctr">{{ 'No.'|t }}</th>
+              <th>{{ 'Opis usluge'|t }} · Description</th>
+              <th class="ctr">{{ 'Kol.'|t }} · Qty</th>
+              <th class="num">{{ 'Jed. cena'|t }} · Unit ({{ cur }})</th>
+              <th class="num">{{ 'Iznos'|t }} · Amount ({{ cur }})</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in line_items %}
+            <tr>
+              <td class="idx">{{ loop.index }}</td>
+              <td class="desc">{{ item.description.value }}</td>
+              <td class="ctr">{{ item.quantity.value }}</td>
+              <td class="num">{{ item.unit_price.value|number_format(2, '.', ',') }}</td>
+              <td class="num">{{ (item.quantity.value * item.unit_price.value)|number_format(2, '.', ',') }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+
+        {# Totals #}
+        <div class="inv-summary">
+          <div class="inv-totals">
+            <div class="inv-totals__row"><span>{{ 'Međuzbir'|t }} · Subtotal</span><span class="v">{{ invoice.getSubtotal()|number_format(2, '.', ',') }}</span></div>
+            {% if invoice.apply_vat.value %}
+            <div class="inv-totals__row"><span>PDV · VAT</span><span class="v">{{ invoice.getVatAmount()|number_format(2, '.', ',') }}</span></div>
+            {% else %}
+            <div class="inv-vatnote">PDV · VAT: {{ 'paušalac / flat-rate taxpayer — no VAT charged'|t }}</div>
+            {% endif %}
+            <div class="inv-grand"><span class="inv-grand__k">{{ 'Ukupno'|t }} · Total due ({{ cur }})</span><span class="inv-grand__v">{{ invoice.getTotalAmount()|number_format(2, '.', ',') }}</span></div>
+          </div>
+        </div>
+
+        {# Payment information #}
+        <div class="inv-sec">
+          <div class="inv-sec__title">{{ 'Podaci za plaćanje'|t }} <span>· Payment information</span></div>
+          {% if is_eur %}
+          <div class="inv-pay-grid">
+            <div><div class="inv-pay__k">{{ 'Banka'|t }} · Bank</div><div class="inv-pay__v">{{ company.eur_bank }}</div></div>
+            <div><div class="inv-pay__k">IBAN · Account</div><div class="inv-pay__v">{{ company.eur_iban }}</div></div>
+            <div><div class="inv-pay__k">SWIFT / BIC</div><div class="inv-pay__v">{{ company.eur_swift }}</div></div>
+          </div>
+          {% if company.eur_iban %}
+          <div class="inv-swift">
+            {% if company.eur_intermediary_bank %}
+            <div class="inv-swift__field">56A · Intermediary:</div>
+            <div class="inv-swift__val">{{ company.eur_intermediary_bank }}{% if company.eur_intermediary_swift %}<br>SWIFT {{ company.eur_intermediary_swift }}{% endif %}</div>
+            {% endif %}
+            <div class="inv-swift__field">57A · Account with institution:</div>
+            <div class="inv-swift__val">{{ company.eur_bank }}{% if company.eur_swift %}<br>SWIFT {{ company.eur_swift }}{% endif %}</div>
+            <div class="inv-swift__field">59 · Beneficiary customer:</div>
+            <div class="inv-swift__val">/{{ company.eur_iban }}<br>{{ company.name|upper }}<br>{{ company.address }}{% if company.city %}, {{ company.city }}{% endif %}{% if company.country %}, {{ company.country }}{% endif %}</div>
+          </div>
+          {% endif %}
+          {% else %}
+          <div class="inv-pay-grid inv-pay-grid--2">
+            {% if company.eur_bank %}<div><div class="inv-pay__k">{{ 'Banka'|t }} · Bank</div><div class="inv-pay__v">{{ company.eur_bank }}</div></div>{% endif %}
+            <div><div class="inv-pay__k">{{ 'Račun'|t }} · Account</div><div class="inv-pay__v">{{ company.bank_account }}</div></div>
+          </div>
+          {% endif %}
+        </div>
+
+        {# NBS exchange rate (non-RSD) #}
+        {% if cur != 'RSD' and invoice.exchange_rate.value %}
+        <div class="inv-sec">
+          <div class="inv-sec__title">{{ 'Kurs NBS'|t }} <span>· NBS exchange rate</span></div>
+          <div class="inv-fx">
+            <div class="inv-fx__item">{{ 'Srednji kurs'|t }} · Middle rate {{ cur }}/RSD: <strong>{{ invoice.exchange_rate.value|number_format(4, '.', ',') }}</strong></div>
+            {% if invoice.rsd_equivalent.value %}<div class="inv-fx__item">{{ 'Ukupno'|t }} · Total RSD: <strong>{{ invoice.rsd_equivalent.value|number_format(2, '.', ',') }}</strong></div>{% endif %}
+            <div class="inv-fx__law">{{ 'Srednji kurs NBS na dan prometa (čl. 41 Zakona o deviznom poslovanju).'|t }}</div>
+          </div>
         </div>
         {% endif %}
-      </div>
+
+        {# Note #}
+        <div class="inv-sec">
+          <div class="inv-sec__title">{{ 'Napomena'|t }} <span>· Note</span></div>
+          <p class="inv-note">{% if invoice.notes.value %}{{ invoice.notes.value|nl2br }}{% else %}Izdavalac nije obveznik PDV-a (paušalno oporezovani preduzetnik, čl. 33–48 ZPDG, RS). PDV nije obračunat. · Issuer is not a VAT payer (flat-rate taxpayer, Art. 33–48, Law on Personal Income Tax, RS). No VAT charged.{% endif %}</p>
+        </div>
+
+        {# Signatures #}
+        <div class="inv-sign">
+          <div>
+            <div class="inv-sign__k">{{ 'Fakturu izdao'|t }} · Issued by</div>
+            <div class="inv-sign__line">{{ company.name }}</div>
+          </div>
+          <div>
+            <div class="inv-sign__k">{{ 'Primio'|t }} · Received by / stamp</div>
+            <div class="inv-sign__line inv-sign__line--right">&nbsp;</div>
+          </div>
+        </div>
+
+        {# Doc footer #}
+        <div class="inv-docfoot">
+          {{ company.name }}{% if company.website %} · <a href="{{ company.website }}">{{ company.website }}</a>{% endif %}{% if footer_text %} · {{ footer_text }}{% endif %}
+        </div>
+
+      </article>
+    </div>
+  </div>{# end .bl-screen-only #}
+
+  {# ==================== PRINT VIEW (hidden on screen) ==================== #}
+  <div class="bl-print-only">
+
+    {# Header banner #}
+    <div class="print-header-banner">
+      <table style="width: 100%;">
+        <tr>
+          <td style="width: 40%;">
+            <span class="print-company-name">{{ company.name|upper }}</span>
+          </td>
+          <td style="width: 60%; text-align: right;">
+            <span class="print-invoice-title"><span class="print-accent">F</span>AKTURA / INVOICE</span>
+          </td>
+        </tr>
+      </table>
     </div>
 
-    {# Client Information #}
+    {# Issuer + Invoice details #}
+    <table style="width: 100%; border-collapse: collapse;">
+      <tr>
+        <td style="width: 52%; vertical-align: top; padding: 0;">
+          <div class="print-section-bar">IZDAVALAC / ISSUED BY</div>
+          <table class="print-details-table">
+            <tr>
+              <td colspan="2" style="padding: 3px 6px;">
+                <strong style="font-size: 10pt;">{{ company.name }}</strong>
+              </td>
+            </tr>
+            <tr>
+              <td class="print-label">Adresa / Addr.:</td>
+              <td class="print-value">{{ company.address }}{% if company.city %}, {{ company.city }}{% endif %}{% if company.country %}, {{ company.country }}{% endif %}</td>
+            </tr>
+            <tr>
+              <td class="print-label">PIB:</td>
+              <td class="print-value">{{ company.tax_id }}</td>
+            </tr>
+            <tr>
+              <td class="print-label">Banka / Bank:</td>
+              <td class="print-value">{% if invoice.currency.value == 'EUR' and company.eur_bank %}{{ company.eur_bank }}{% endif %}</td>
+            </tr>
+            <tr>
+              <td class="print-label">Račun / Acct.:</td>
+              <td class="print-value">{% if invoice.currency.value == 'EUR' and company.eur_iban %}{{ company.eur_iban }}{% else %}{{ company.bank_account }}{% endif %}</td>
+            </tr>
+            <tr>
+              <td class="print-label">SWIFT/BIC:</td>
+              <td class="print-value">{% if invoice.currency.value == 'EUR' and company.eur_swift %}{{ company.eur_swift }}{% endif %}</td>
+            </tr>
+          </table>
+        </td>
+        <td style="width: 48%; vertical-align: top; padding: 0;">
+          <div class="print-section-bar">PODACI O FAKTURI / INVOICE DETAILS</div>
+          <table class="print-details-table">
+            <tr>
+              <td class="print-label-right">Br. fakture / Invoice No.:</td>
+              <td class="print-value-right"><strong>{{ invoice.invoice_number.value }}</strong></td>
+            </tr>
+            <tr>
+              <td class="print-label-right">Datum fakture / Date:</td>
+              <td class="print-value-right">{{ invoice.invoice_date.value ? invoice.invoice_date.value|date('d.m.Y.') : '' }}</td>
+            </tr>
+            {% if invoice.period_start.value or invoice.period_end.value %}
+            <tr>
+              <td class="print-label-right">Datum prometa / Svc. Date:</td>
+              <td class="print-value-right">{{ invoice.period_start.value ? invoice.period_start.value|date('d.m.Y.') : '' }}{% if invoice.period_end.value %} - {{ invoice.period_end.value|date('d.m.Y.') }}{% endif %}</td>
+            </tr>
+            {% endif %}
+            {% if invoice.due_date.value %}
+            <tr>
+              <td class="print-label-right">Rok plaćanja / Due Date:</td>
+              <td class="print-value-right">{{ invoice.due_date.value|date('d.m.Y.') }}</td>
+            </tr>
+            {% endif %}
+            <tr>
+              <td class="print-label-right">Valuta / Currency:</td>
+              <td class="print-value-right">{{ invoice.currency.value }}</td>
+            </tr>
+            <tr>
+              <td class="print-label-right">Plaćanje / Payment:</td>
+              <td class="print-value-right">{% if invoice.payment_method.value %}{{ invoice.payment_method.value|replace({'_': ' '})|title }}{% else %}Bank Transfer{% endif %}</td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+
+    {# Bill To / Client #}
     {% if invoice.client_id.entity %}
-    <div class="bl-entity-detail__section">
-      <h2 class="bl-entity-detail__section-title">{{ 'Client Information'|t }}</h2>
-      <div class="bl-entity-detail__fields">
-        <div class="bl-entity-detail__field">
-          <div class="bl-entity-detail__field-label">{{ 'Client Name'|t }}</div>
-          <div class="bl-entity-detail__field-value">
-            <a href="{{ path('entity.bl_client.canonical', {'bl_client': invoice.client_id.entity.id()}) }}">
-              {{ invoice.client_id.entity.label() }}
-            </a>
-          </div>
-        </div>
-        {% if invoice.client_id.entity.email.value %}
-        <div class="bl-entity-detail__field">
-          <div class="bl-entity-detail__field-label">{{ 'Email'|t }}</div>
-          <div class="bl-entity-detail__field-value">{{ invoice.client_id.entity.email.value }}</div>
-        </div>
-        {% endif %}
-        {% if invoice.client_id.entity.tax_id.value %}
-        <div class="bl-entity-detail__field">
-          <div class="bl-entity-detail__field-label">{{ 'Tax ID'|t }}</div>
-          <div class="bl-entity-detail__field-value">{{ invoice.client_id.entity.tax_id.value }}</div>
-        </div>
-        {% endif %}
-      </div>
-    </div>
+    {% set client = invoice.client_id.entity %}
+    <div class="print-section-bar">PRIMALAC / BILL TO</div>
+    <table class="print-details-table">
+      <tr>
+        <td class="print-label" style="width: 18%;">Naziv / Company:</td>
+        <td class="print-value"><strong>{{ client.label() }}</strong></td>
+      </tr>
+      <tr>
+        <td class="print-label">Adresa / Address:</td>
+        <td class="print-value">{{ client.address.value }}{% if client.postal_code.value or client.city.value %}, {{ client.postal_code.value }} {{ client.city.value }}{% endif %}{% if client.country.value %}, {{ client.country.value }}{% endif %}</td>
+      </tr>
+      <tr>
+        <td class="print-label">PIB / VAT No.:</td>
+        <td class="print-value">{{ client.tax_id.value }}</td>
+      </tr>
+      {% if client.email.value %}
+      <tr>
+        <td class="print-label">Kontakt / Reference:</td>
+        <td class="print-value">{{ client.email.value }}</td>
+      </tr>
+      {% endif %}
+    </table>
     {% endif %}
 
-    {# Service Period #}
-    {% if invoice.period_start.value or invoice.period_end.value %}
-    <div class="bl-entity-detail__section bl-entity-detail__section--highlight">
-      <h2 class="bl-entity-detail__section-title">{{ 'Service Period'|t }}</h2>
-      <div class="bl-entity-detail__fields">
-        {% if invoice.period_start.value %}
-        <div class="bl-entity-detail__field">
-          <div class="bl-entity-detail__field-label">{{ 'Period Start'|t }}</div>
-          <div class="bl-entity-detail__field-value">{{ invoice.period_start.value }}</div>
-        </div>
+    {# Line Items #}
+    <table class="print-line-items">
+      <thead>
+        <tr>
+          <th style="width: 7%; text-align: center;">Br.<br/>No.</th>
+          <th style="width: 46%;">Opis usluge / stavke<br/>Description of Service / Item</th>
+          <th style="width: 10%; text-align: center;">Kol.<br/>Qty</th>
+          <th style="width: 18%; text-align: right;">Jed. cena<br/>Unit Price<br/>({{ invoice.currency.value }})</th>
+          <th style="width: 19%; text-align: right;">Iznos<br/>Amount [{{ invoice.currency.value }}]</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% if line_items|length > 0 %}
+          {% set row_num = 1 %}
+          {% for item in line_items %}
+            <tr>
+              <td style="text-align: center;">{{ row_num }}</td>
+              <td>{{ item.description.value }}</td>
+              <td style="text-align: center;">{{ item.quantity.value }}</td>
+              <td style="text-align: right;">{{ item.unit_price.value|number_format(2, '.', ',') }}</td>
+              <td style="text-align: right;">{{ (item.quantity.value * item.unit_price.value)|number_format(2, '.', ',') }}</td>
+            </tr>
+            {% set row_num = row_num + 1 %}
+          {% endfor %}
+          {% if row_num <= 3 %}
+          {% for i in row_num..3 %}
+            <tr>
+              <td style="text-align: center;">{{ i }}</td>
+              <td>&nbsp;</td>
+              <td>&nbsp;</td>
+              <td>&nbsp;</td>
+              <td>&nbsp;</td>
+            </tr>
+          {% endfor %}
+          {% endif %}
+        {% else %}
+          {% for i in 1..3 %}
+            <tr>
+              <td style="text-align: center;">{{ i }}</td>
+              <td>&nbsp;</td>
+              <td>&nbsp;</td>
+              <td>&nbsp;</td>
+              <td>&nbsp;</td>
+            </tr>
+          {% endfor %}
         {% endif %}
-        {% if invoice.period_end.value %}
-        <div class="bl-entity-detail__field">
-          <div class="bl-entity-detail__field-label">{{ 'Period End'|t }}</div>
-          <div class="bl-entity-detail__field-value">{{ invoice.period_end.value }}</div>
-        </div>
-        {% endif %}
-      </div>
-    </div>
-    {% endif %}
+      </tbody>
+    </table>
 
-    {# Dates and Payment #}
-    <div class="bl-entity-detail__section">
-      <h2 class="bl-entity-detail__section-title">{{ 'Dates & Payment'|t }}</h2>
-      <div class="bl-entity-detail__fields">
-        <div class="bl-entity-detail__field">
-          <div class="bl-entity-detail__field-label">{{ 'Invoice Date'|t }}</div>
-          <div class="bl-entity-detail__field-value">{{ invoice.invoice_date.value }}</div>
-        </div>
-        <div class="bl-entity-detail__field">
-          <div class="bl-entity-detail__field-label">{{ 'Due Date'|t }}</div>
-          <div class="bl-entity-detail__field-value">{{ invoice.due_date.value ?: 'Not set'|t }}</div>
-        </div>
-        {% if invoice.payment_date.value %}
-        <div class="bl-entity-detail__field">
-          <div class="bl-entity-detail__field-label">{{ 'Payment Date'|t }}</div>
-          <div class="bl-entity-detail__field-value">{{ invoice.payment_date.value }}</div>
-        </div>
-        {% endif %}
-        {% if invoice.payment_method.value %}
-        <div class="bl-entity-detail__field">
-          <div class="bl-entity-detail__field-label">{{ 'Payment Method'|t }}</div>
-          <div class="bl-entity-detail__field-value">{{ invoice.payment_method.value|capitalize|replace({'_': ' '}) }}</div>
-        </div>
-        {% endif %}
-        {% if invoice.place_of_issue.value %}
-        <div class="bl-entity-detail__field">
-          <div class="bl-entity-detail__field-label">{{ 'Place of Issue'|t }}</div>
-          <div class="bl-entity-detail__field-value">{{ invoice.place_of_issue.value }}</div>
-        </div>
-        {% endif %}
-      </div>
+    {# Totals #}
+    <table class="print-totals-table">
+      <tr>
+        <td class="print-totals-spacer"></td>
+        <td class="print-totals-label">Međuzbir / Subtotal [{{ invoice.currency.value }}]:</td>
+        <td class="print-totals-value"><strong>{{ invoice.getSubtotal()|number_format(2, '.', ',') }}</strong></td>
+      </tr>
+      <tr>
+        <td class="print-totals-spacer"></td>
+        <td class="print-totals-label">Popust / Discount [{{ invoice.currency.value }}]:</td>
+        <td class="print-totals-value"></td>
+      </tr>
+      <tr>
+        <td class="print-totals-spacer"></td>
+        <td class="print-totals-label">Ostalo / Other [{{ invoice.currency.value }}]:</td>
+        <td class="print-totals-value"></td>
+      </tr>
+      <tr>
+        <td class="print-totals-spacer"></td>
+        <td class="print-totals-label" style="font-size: 8pt;">
+          <em>PDV / VAT:
+          {% if invoice.apply_vat.value %}
+            {{ invoice.getVatAmount()|number_format(2, '.', ',') }} {{ invoice.currency.value }}
+          {% else %}
+            paušalac / flat-rate taxpayer
+          {% endif %}
+          </em>
+        </td>
+        <td style="border: none;"></td>
+      </tr>
+    </table>
+
+    {# Grand Total #}
+    <div class="print-grand-total">
+      <table style="width: 100%;">
+        <tr>
+          <td style="text-align: left; width: 60%;">UKUPNO ZA NAPLATU / TOTAL DUE [{{ invoice.currency.value }}]:</td>
+          <td style="text-align: right;">{{ invoice.getTotalAmount()|number_format(2, '.', ',') }}</td>
+        </tr>
+      </table>
     </div>
+
+    {# Payment Information #}
+    <div class="print-section-bar">PODACI ZA PLAĆANJE / PAYMENT INFORMATION</div>
+    {% if invoice.currency.value == 'EUR' and company.eur_iban %}
+      <div class="print-payment-row">
+        Banka / Bank: <strong>{{ company.eur_bank }}</strong>
+        &nbsp;|&nbsp;
+        Račun / Account No.: <strong>{{ company.eur_iban }}</strong>
+        &nbsp;|&nbsp;
+        SWIFT: <strong>{{ company.eur_swift }}</strong>
+        &nbsp;|&nbsp;
+        Poziv na broj / Ref.: <strong>{{ invoice.invoice_number.value }}</strong>
+      </div>
+      <div class="print-swift-box">
+        <div class="print-swift-field">56A: Intermediary:</div>
+        <div class="print-swift-value">
+          {{ company.eur_intermediary_bank }}<br/>
+          SWIFT CODE: {{ company.eur_intermediary_swift }}
+        </div>
+        <div class="print-swift-field">57A: Account with institution:</div>
+        <div class="print-swift-value">
+          {{ company.eur_bank }}<br/>
+          SWIFT CODE: {{ company.eur_swift }}
+        </div>
+        <div class="print-swift-field">59: Beneficiary Customer:</div>
+        <div class="print-swift-value">
+          /{{ company.eur_iban }}<br/>
+          {{ company.name|upper }}<br/>
+          {{ company.address }}<br/>
+          {{ company.city|upper }}<br/>
+          {{ company.country|upper }}
+        </div>
+      </div>
+    {% else %}
+      <div class="print-payment-row">
+        Banka / Bank: <strong>&nbsp;</strong>
+        &nbsp;|&nbsp;
+        Račun / Account No.: <strong>{{ company.bank_account }}</strong>
+        &nbsp;|&nbsp;
+        Poziv na broj / Ref.: <strong>{{ invoice.invoice_number.value }}</strong>
+      </div>
+    {% endif %}
 
     {# Notes #}
-    {% if invoice.notes.value %}
-    <div class="bl-entity-detail__section">
-      <h2 class="bl-entity-detail__section-title">{{ 'Notes / Terms'|t }}</h2>
-      <div class="bl-entity-detail__field-value">
+    <div class="print-section-bar">NAPOMENA / NOTE</div>
+    <div class="print-notes">
+      {% if invoice.notes.value %}
         {{ invoice.notes.value|nl2br }}
-      </div>
+      {% else %}
+        Izdavalac nije obveznik PDV-a (paušalno oporezovani preduzetnik, čl. 33-48 ZPDG, RS). PDV nije obračunat. / Issuer is not a VAT payer (flat-rate taxpayer, Art. 33-48, Law on Personal Income Tax, RS). No VAT charged.
+      {% endif %}
     </div>
+
+    {# NBS Exchange Rate (for non-RSD) #}
+    {% if invoice.currency.value != 'RSD' %}
+    <div class="print-section-bar">KURS NBS / NBS EXCHANGE RATE (čl. 41 Zakona o deviznom poslovanju)</div>
+    <table class="print-details-table">
+      <tr>
+        <td style="width: 55%; padding: 3px 6px; font-size: 9pt;">
+          Srednji kurs {{ invoice.currency.value }}/RSD na dan prometa:
+          {% if invoice.exchange_rate.value %}
+            <strong>{{ invoice.exchange_rate.value|number_format(4, '.', ',') }}</strong>
+          {% endif %}
+        </td>
+        <td style="width: 45%; padding: 3px 6px; font-size: 9pt;">
+          Ukupno RSD / Total RSD:
+          {% if invoice.rsd_equivalent.value %}
+            <strong>{{ invoice.rsd_equivalent.value|number_format(2, '.', ',') }}</strong>
+          {% endif %}
+        </td>
+      </tr>
+    </table>
     {% endif %}
 
-    {# Exchange Rate Info (for non-RSD) #}
-    {% if invoice.currency.value != 'RSD' and invoice.exchange_rate.value %}
-    <div class="bl-entity-detail__section">
-      <h2 class="bl-entity-detail__section-title">{{ 'Currency Conversion'|t }}</h2>
-      <div class="bl-entity-detail__fields">
-        <div class="bl-entity-detail__field">
-          <div class="bl-entity-detail__field-label">{{ 'Exchange Rate'|t }}</div>
-          <div class="bl-entity-detail__field-value">1 {{ invoice.currency.value }} = {{ invoice.exchange_rate.value|number_format(4) }} RSD</div>
-        </div>
-        <div class="bl-entity-detail__field">
-          <div class="bl-entity-detail__field-label">{{ 'RSD Equivalent'|t }}</div>
-          <div class="bl-entity-detail__field-value">{{ invoice.rsd_equivalent.value|number_format(2, '.', ',') }} RSD</div>
-        </div>
-      </div>
-    </div>
-    {% endif %}
+    {# Signatures #}
+    <table class="print-signatures">
+      <tr>
+        <td style="width: 50%;">
+          <div style="font-size: 8pt; color: #666; margin-bottom: 4px;">Fakturu izdao / Issued by:</div>
+          <div style="font-size: 10pt; font-weight: bold; margin-top: 8px;">{{ company.name }}</div>
+        </td>
+        <td style="width: 50%; text-align: right;">
+          <div style="font-size: 8pt; color: #666; margin-bottom: 4px;">Primio / Received by + pečat / stamp:</div>
+          <div style="margin-top: 8px; border-bottom: 1px solid #333; width: 200px; display: inline-block; height: 20px;">&nbsp;</div>
+        </td>
+      </tr>
+    </table>
 
-    {# Action Buttons #}
-    <div class="bl-actions">
-      <a href="{{ path('business_ledger.invoice.send_email', {'bl_invoice': invoice.id()}) }}" class="bl-button bl-button--primary">
-        {{ 'Send to Client'|t }}
-      </a>
-      <button onclick="window.print()" class="bl-button bl-button--primary">{{ 'Print'|t }}</button>
-      <a href="{{ path('entity.bl_invoice.edit_form', {'bl_invoice': invoice.id()}) }}" class="bl-button">{{ 'Edit Invoice'|t }}</a>
-      <a href="{{ path('entity.bl_invoice.delete_form', {'bl_invoice': invoice.id()}) }}" class="bl-button bl-button--danger">{{ 'Delete'|t }}</a>
-      <a href="{{ path('entity.bl_invoice.collection') }}" class="bl-button">{{ 'Back to Invoices'|t }}</a>
+    {# Footer #}
+    <div class="print-footer">
+      {{ company.name }}
+      {% if company.website %} | {{ company.website }}{% endif %}
+      {% if footer_text %}<br/>{{ footer_text|nl2br }}{% endif %}
     </div>
 
-  </div>
+  </div>{# end .bl-print-only #}
 
 </div>

@@ -64,3 +64,12 @@ invoice-print:
       css/invoice-print.css: {}
   dependencies:
     - core/drupal
+
+invoice-web:
+  version: 1.x
+  css:
+    theme:
+      css/invoice-web.css: {}
+      https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap: { type: external, minified: true }
+  dependencies:
+    - core/drupal
