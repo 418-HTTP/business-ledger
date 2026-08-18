@@ -7,6 +7,7 @@
  * - invoice: The invoice entity.
  * - company: Company information array.
  * - footer_text: Optional footer text.
+ * - line_items: Array of line item entities.
  */
 #}
 <!DOCTYPE html>
@@ -15,112 +16,153 @@
   <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
   <title>{{ 'Invoice'|t }} {{ invoice.invoice_number.value }}</title>
   <style>
+    @page {
+      size: A4 portrait;
+      margin: 7mm 12mm;
+    }
     body {
       font-family: 'DejaVu Sans', sans-serif;
-      font-size: 11pt;
-      color: #333;
+      font-size: 8.5pt;
+      color: #222;
       margin: 0;
       padding: 0;
+      line-height: 1.15;
     }
-    .invoice-container {
-      max-width: 700px;
-      margin: 0 auto;
-      padding: 30px;
+
+    /* ---- Header banner ---- */
+    .header-banner {
+      background: #1a3a5c;
+      color: #fff;
+      padding: 7px 18px;
+      margin: -2px 0 0 0;
     }
-    .invoice-header {
-      margin-bottom: 30px;
-      border-bottom: 3px solid #667eea;
-      padding-bottom: 20px;
-    }
-    .company-info {
-      width: 48%;
-      display: inline-block;
-      vertical-align: top;
-    }
-    .invoice-meta {
-      width: 48%;
-      display: inline-block;
-      vertical-align: top;
-      text-align: right;
-    }
-    .company-name {
-      font-size: 18pt;
-      font-weight: bold;
-      color: #667eea;
-      margin-bottom: 10px;
-    }
-    .company-details {
-      font-size: 10pt;
-      line-height: 1.6;
-    }
-    .invoice-title {
-      font-size: 24pt;
-      font-weight: bold;
-      color: #333;
-      margin-bottom: 10px;
-    }
-    .invoice-number {
-      font-size: 14pt;
-      color: #667eea;
-      font-weight: bold;
-    }
-    .section {
-      margin: 20px 0;
-    }
-    .section-title {
-      font-size: 12pt;
-      font-weight: bold;
-      color: #667eea;
-      margin-bottom: 10px;
-      border-bottom: 1px solid #ddd;
-      padding-bottom: 5px;
-    }
-    .info-grid {
+    .header-banner table {
       width: 100%;
+      border: none;
     }
-    .info-row {
-      margin-bottom: 8px;
+    .header-banner td {
+      border: none;
+      padding: 0;
+      vertical-align: middle;
     }
-    .info-label {
-      display: inline-block;
-      width: 30%;
+    .header-company-name {
+      font-size: 16pt;
       font-weight: bold;
+      letter-spacing: 1px;
+    }
+    .header-invoice-title {
+      font-size: 14pt;
+      font-weight: bold;
+      text-align: right;
+      letter-spacing: 1px;
+    }
+    .header-invoice-title .accent {
+      color: #e74c3c;
+    }
+
+    /* ---- Sections ---- */
+    .section-bar {
+      background: #1a3a5c;
+      color: #fff;
+      font-size: 7pt;
+      font-weight: bold;
+      padding: 2px 6px;
+      margin: 3px 0 0 0;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* ---- Issuer & Invoice Details ---- */
+    .details-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0;
+    }
+    .details-table td {
+      border: none;
+      padding: 1px 5px;
+      font-size: 8.5pt;
+      vertical-align: top;
+    }
+    .details-label {
       color: #666;
-      font-size: 10pt;
+      font-size: 7.5pt;
+      white-space: nowrap;
+      width: 30%;
+      text-align: right;
+      padding-right: 8px;
     }
-    .info-value {
-      display: inline-block;
-      width: 65%;
-      font-size: 10pt;
+    .details-value {
+      font-size: 8.5pt;
+      font-weight: bold;
     }
-    .client-box {
-      background: #f8f9fa;
-      padding: 15px;
-      border-radius: 5px;
-      margin: 20px 0;
+    .details-right-label {
+      color: #666;
+      font-size: 7.5pt;
+      text-align: right;
+      padding-right: 6px;
+      white-space: nowrap;
     }
+    .details-right-value {
+      font-size: 8.5pt;
+      border-bottom: 1px solid #ccc;
+      min-width: 120px;
+    }
+
+    /* ---- Client / Bill To ---- */
+    .client-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0;
+    }
+    .client-table td {
+      border: none;
+      padding: 1px 5px;
+      font-size: 8.5pt;
+      vertical-align: top;
+    }
+    .client-label {
+      color: #666;
+      font-size: 7.5pt;
+      text-align: right;
+      padding-right: 8px;
+      white-space: nowrap;
+      width: 18%;
+    }
+    .client-value {
+      font-size: 8.5pt;
+      border-bottom: 1px solid #eee;
+    }
+
+    /* ---- Line items table ---- */
     .line-items-table {
       width: 100%;
       border-collapse: collapse;
-      margin: 20px 0;
+      margin: 5px 0 0 0;
     }
-    .line-items-table thead {
-      background: #667eea;
+    .line-items-table thead th {
+      background: #1a3a5c;
       color: #fff;
-    }
-    .line-items-table th {
-      padding: 10px;
-      text-align: left;
-      font-size: 10pt;
+      font-size: 7pt;
       font-weight: bold;
+      padding: 3px 5px;
+      text-align: left;
+      border: 1px solid #1a3a5c;
     }
-    .line-items-table td {
-      padding: 8px 10px;
-      border-bottom: 1px solid #ddd;
-      font-size: 10pt;
+    .line-items-table thead th.text-center {
+      text-align: center;
     }
-    .line-items-table tbody tr:last-child td {
-      border-bottom: 2px solid #667eea;
+    .line-items-table thead th.text-right {
+      text-align: right;
+    }
+    .line-items-table tbody td {
+      padding: 2px 5px;
+      font-size: 8.5pt;
+      border: 1px solid #ddd;
+      background: #f0f5fa;
+    }
+    .line-items-table tbody tr:nth-child(even) td {
+      background: #e8eef5;
     }
     .text-right {
       text-align: right;
@@ -128,210 +170,450 @@
     .text-center {
       text-align: center;
     }
-    .totals-section {
-      margin-top: 20px;
+
+    /* ---- Totals ---- */
+    .totals-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0;
+    }
+    .totals-table td {
+      padding: 1px 6px;
+      font-size: 8.5pt;
+      border: none;
+    }
+    .totals-label {
       text-align: right;
+      color: #444;
     }
-    .total-row {
-      margin: 5px 0;
-      font-size: 11pt;
-    }
-    .total-label {
-      display: inline-block;
-      width: 150px;
-      font-weight: bold;
-      color: #666;
-    }
-    .total-value {
-      display: inline-block;
+    .totals-value {
+      text-align: right;
       width: 120px;
-      text-align: right;
+      border-bottom: 1px solid #ddd;
     }
-    .grand-total {
-      font-size: 14pt;
-      font-weight: bold;
-      color: #667eea;
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 2px solid #667eea;
+    .totals-spacer {
+      width: 55%;
     }
-    .service-period-box {
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    .grand-total-bar {
+      background: #1a3a5c;
       color: #fff;
-      padding: 15px;
-      border-radius: 5px;
-      margin: 20px 0;
-      text-align: center;
-    }
-    .footer {
-      margin-top: 40px;
-      padding-top: 20px;
-      border-top: 1px solid #ddd;
+      font-weight: bold;
       font-size: 9pt;
-      color: #666;
-      text-align: center;
+      padding: 4px 6px;
+      margin: 2px 0 0 0;
     }
+    .grand-total-bar table {
+      width: 100%;
+      border: none;
+    }
+    .grand-total-bar td {
+      border: none;
+      padding: 0 6px;
+      color: #fff;
+      font-weight: bold;
+      font-size: 9pt;
+    }
+
+    /* ---- Payment info ---- */
+    .payment-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0;
+    }
+    .payment-table td {
+      border: none;
+      padding: 2px 5px;
+      font-size: 8pt;
+      vertical-align: top;
+    }
+    .payment-sep {
+      color: #aaa;
+      padding: 0 2px;
+    }
+
+    /* ---- SWIFT Instructions ---- */
+    .swift-box {
+      border: 1px solid #ccc;
+      padding: 4px 10px;
+      margin: 3px 6px;
+      font-size: 8pt;
+      line-height: 1.25;
+    }
+    .swift-box .swift-field {
+      color: #2a7a2a;
+      font-weight: bold;
+      font-style: italic;
+      margin-top: 4px;
+    }
+    .swift-box .swift-field:first-child {
+      margin-top: 0;
+    }
+    .swift-box .swift-value {
+      padding-left: 20px;
+    }
+
+    /* ---- Notes ---- */
     .notes-box {
-      background: #f8f9fa;
-      padding: 15px;
-      border-left: 4px solid #667eea;
-      margin: 20px 0;
-      font-size: 10pt;
+      font-size: 7.5pt;
+      color: #444;
+      padding: 3px 6px;
+      line-height: 1.3;
+      font-style: italic;
+    }
+
+    /* ---- NBS Exchange Rate ---- */
+    .exchange-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0;
+    }
+    .exchange-table td {
+      border: none;
+      padding: 2px 5px;
+      font-size: 8pt;
+    }
+
+    /* ---- Signatures ---- */
+    .signatures-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 2px 0 0 0;
+    }
+    .signatures-table td {
+      border: none;
+      padding: 3px 6px;
+      font-size: 8.5pt;
+      vertical-align: bottom;
+    }
+    .signature-line {
+      border-bottom: 1px solid #333;
+      min-width: 180px;
+      display: inline-block;
+      height: 20px;
+    }
+
+    /* ---- Footer ---- */
+    .footer {
+      margin-top: 2px;
+      padding-top: 2px;
+      border-top: 2px solid #1a3a5c;
+      font-size: 7pt;
+      color: #777;
+      text-align: center;
+      line-height: 1.3;
     }
   </style>
 </head>
 <body>
-  <div class="invoice-container">
 
-    {# Header with company and invoice info #}
-    <div class="invoice-header">
-      <div class="company-info">
-        <div class="company-name">{{ company.name }}</div>
-        <div class="company-details">
-          {% if company.address %}{{ company.address }}<br/>{% endif %}
-          {% if company.postal_code or company.city %}
-            {{ company.postal_code }} {{ company.city }}<br/>
-          {% endif %}
-          {% if company.country %}{{ company.country }}<br/>{% endif %}
-          {% if company.tax_id %}<strong>{{ 'PIB:'|t }}</strong> {{ company.tax_id }}<br/>{% endif %}
-          {% if company.registration_number %}<strong>{{ 'MB:'|t }}</strong> {{ company.registration_number }}<br/>{% endif %}
-          {% if company.email %}{{ company.email }}<br/>{% endif %}
-          {% if company.phone %}{{ company.phone }}<br/>{% endif %}
-        </div>
-      </div>
-
-      <div class="invoice-meta">
-        <div class="invoice-title">{{ 'INVOICE'|t }}</div>
-        <div class="invoice-number">{{ invoice.invoice_number.value }}</div>
-        <div style="margin-top: 15px;">
-          <div class="info-row">
-            <strong>{{ 'Date:'|t }}</strong> {{ invoice.invoice_date.value }}
+  {# ===== HEADER BANNER ===== #}
+  <div class="header-banner">
+    <table>
+      <tr>
+        <td style="width: 40%;">
+          <div class="header-company-name">{{ company.name|upper }}</div>
+        </td>
+        <td style="width: 60%;">
+          <div class="header-invoice-title">
+            <span class="accent">F</span>AKTURA / INVOICE
           </div>
-          {% if invoice.due_date.value %}
-          <div class="info-row">
-            <strong>{{ 'Due:'|t }}</strong> {{ invoice.due_date.value }}
-          </div>
-          {% endif %}
-        </div>
-      </div>
-    </div>
-
-    {# Client Information #}
-    {% if invoice.client_id.entity %}
-    <div class="section">
-      <div class="section-title">{{ 'Bill To'|t }}</div>
-      <div class="client-box">
-        <strong style="font-size: 12pt;">{{ invoice.client_id.entity.label() }}</strong><br/>
-        {% set client = invoice.client_id.entity %}
-        {% if client.address.value %}{{ client.address.value }}<br/>{% endif %}
-        {% if client.postal_code.value or client.city.value %}
-          {{ client.postal_code.value }} {{ client.city.value }}<br/>
-        {% endif %}
-        {% if client.country.value %}{{ client.country.value }}<br/>{% endif %}
-        {% if client.tax_id.value %}<strong>{{ 'PIB:'|t }}</strong> {{ client.tax_id.value }}<br/>{% endif %}
-        {% if client.registration_number.value %}<strong>{{ 'MB:'|t }}</strong> {{ client.registration_number.value }}<br/>{% endif %}
-        {% if client.email.value %}{{ client.email.value }}<br/>{% endif %}
-      </div>
-    </div>
-    {% endif %}
-
-    {# Service Period #}
-    {% if invoice.period_start.value or invoice.period_end.value %}
-    <div class="service-period-box">
-      <strong>{{ 'Service Period:'|t }}</strong>
-      {{ invoice.period_start.value ?: '—' }} {{ 'to'|t }} {{ invoice.period_end.value ?: '—' }}
-    </div>
-    {% endif %}
-
-    {# Line Items #}
-    <div class="section">
-      <div class="section-title">{{ 'Items'|t }}</div>
-      <table class="line-items-table">
-        <thead>
-          <tr>
-            <th style="width: 50%;">{{ 'Description'|t }}</th>
-            <th class="text-center" style="width: 15%;">{{ 'Quantity'|t }}</th>
-            <th class="text-right" style="width: 20%;">{{ 'Unit Price'|t }}</th>
-            <th class="text-right" style="width: 15%;">{{ 'Total'|t }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% if line_items|length > 0 %}
-            {% for item in line_items %}
-              <tr>
-                <td>{{ item.description.value }}</td>
-                <td class="text-center">{{ item.quantity.value }}</td>
-                <td class="text-right">{{ item.unit_price.value|number_format(2, '.', ',') }}</td>
-                <td class="text-right">{{ (item.quantity.value * item.unit_price.value)|number_format(2, '.', ',') }}</td>
-              </tr>
-            {% endfor %}
-          {% else %}
-            <tr>
-              <td colspan="4" class="text-center">{{ 'No line items'|t }}</td>
-            </tr>
-          {% endif %}
-        </tbody>
-      </table>
-    </div>
-
-    {# Totals #}
-    <div class="totals-section">
-      <div class="total-row">
-        <span class="total-label">{{ 'Subtotal:'|t }}</span>
-        <span class="total-value">{{ invoice.getSubtotal()|number_format(2, '.', ',') }} {{ invoice.currency.value }}</span>
-      </div>
-      {% if invoice.apply_vat.value %}
-      <div class="total-row">
-        <span class="total-label">{{ 'VAT:'|t }}</span>
-        <span class="total-value">{{ invoice.getVatAmount()|number_format(2, '.', ',') }} {{ invoice.currency.value }}</span>
-      </div>
-      {% endif %}
-      <div class="total-row grand-total">
-        <span class="total-label">{{ 'TOTAL:'|t }}</span>
-        <span class="total-value">{{ invoice.getTotalAmount()|number_format(2, '.', ',') }} {{ invoice.currency.value }}</span>
-      </div>
-      {% if invoice.currency.value != 'RSD' and invoice.rsd_equivalent.value %}
-      <div class="total-row" style="font-size: 10pt; margin-top: 10px;">
-        <span class="total-label">{{ 'RSD Equivalent:'|t }}</span>
-        <span class="total-value">{{ invoice.rsd_equivalent.value|number_format(2, '.', ',') }} RSD</span>
-      </div>
-      {% endif %}
-    </div>
-
-    {# Payment Information #}
-    {% if company.bank_account %}
-    <div class="section">
-      <div class="section-title">{{ 'Payment Information'|t }}</div>
-      <div class="info-grid">
-        <div class="info-row">
-          <span class="info-label">{{ 'Bank Account:'|t }}</span>
-          <span class="info-value"><strong>{{ company.bank_account }}</strong></span>
-        </div>
-      </div>
-    </div>
-    {% endif %}
-
-    {# Notes #}
-    {% if invoice.notes.value %}
-    <div class="section">
-      <div class="section-title">{{ 'Notes / Terms'|t }}</div>
-      <div class="notes-box">
-        {{ invoice.notes.value|nl2br }}
-      </div>
-    </div>
-    {% endif %}
-
-    {# Footer #}
-    <div class="footer">
-      {% if footer_text %}
-        {{ footer_text|nl2br }}<br/>
-      {% endif %}
-      {% if company.website %}
-        {{ company.website }}<br/>
-      {% endif %}
-      {{ 'Generated on'|t }} {{ 'now'|date('Y-m-d H:i') }}
-    </div>
-
+        </td>
+      </tr>
+    </table>
   </div>
+
+  {# ===== ISSUER + INVOICE DETAILS ===== #}
+  <table style="width: 100%; border-collapse: collapse; margin: 0;">
+    <tr>
+      <td style="width: 52%; vertical-align: top; padding: 0; border: none;">
+        <div class="section-bar">{{ 'IZDAVALAC / ISSUED BY'|t }}</div>
+        <table class="details-table">
+          <tr>
+            <td colspan="2" style="padding: 4px 6px;">
+              <strong style="font-size: 10pt;">{{ company.name }}</strong>
+            </td>
+          </tr>
+          <tr>
+            <td class="details-label">Adresa / Addr.:</td>
+            <td class="details-value">{{ company.address }}{% if company.city %}, {{ company.city }}{% endif %}{% if company.country %}, {{ company.country }}{% endif %}</td>
+          </tr>
+          <tr>
+            <td class="details-label">PIB:</td>
+            <td class="details-value">{{ company.tax_id }}</td>
+          </tr>
+          <tr>
+            <td class="details-label">Banka / Bank:</td>
+            <td class="details-value">{% if invoice.currency.value == 'EUR' and company.eur_bank %}{{ company.eur_bank }}{% else %}&nbsp;{% endif %}</td>
+          </tr>
+          <tr>
+            <td class="details-label">Račun / Acct.:</td>
+            <td class="details-value">{% if invoice.currency.value == 'EUR' and company.eur_iban %}{{ company.eur_iban }}{% else %}{{ company.bank_account }}{% endif %}</td>
+          </tr>
+          <tr>
+            <td class="details-label">SWIFT/BIC:</td>
+            <td class="details-value">{% if invoice.currency.value == 'EUR' and company.eur_swift %}{{ company.eur_swift }}{% else %}&nbsp;{% endif %}</td>
+          </tr>
+        </table>
+      </td>
+      <td style="width: 48%; vertical-align: top; padding: 0; border: none;">
+        <div class="section-bar">{{ 'PODACI O FAKTURI / INVOICE DETAILS'|t }}</div>
+        <table class="details-table">
+          <tr>
+            <td class="details-right-label">Br. fakture / Invoice No.:</td>
+            <td class="details-right-value"><strong>{{ invoice.invoice_number.value }}</strong></td>
+          </tr>
+          <tr>
+            <td class="details-right-label">Datum fakture / Date:</td>
+            <td class="details-right-value">{{ invoice.invoice_date.value ? invoice.invoice_date.value|date('d.m.Y.') : '' }}</td>
+          </tr>
+          {% if invoice.period_start.value or invoice.period_end.value %}
+          <tr>
+            <td class="details-right-label">Datum prometa / Svc. Date:</td>
+            <td class="details-right-value">{{ invoice.period_start.value ? invoice.period_start.value|date('d.m.Y.') : '' }}{% if invoice.period_end.value %} - {{ invoice.period_end.value|date('d.m.Y.') }}{% endif %}</td>
+          </tr>
+          {% endif %}
+          {% if invoice.due_date.value %}
+          <tr>
+            <td class="details-right-label">Rok plaćanja / Due Date:</td>
+            <td class="details-right-value">{{ invoice.due_date.value|date('d.m.Y.') }}</td>
+          </tr>
+          {% endif %}
+          <tr>
+            <td class="details-right-label">Valuta / Currency:</td>
+            <td class="details-right-value">{{ invoice.currency.value }}</td>
+          </tr>
+          <tr>
+            <td class="details-right-label">Plaćanje / Payment:</td>
+            <td class="details-right-value">{% if invoice.payment_method.value %}{{ invoice.payment_method.value|replace({'_': ' '})|title }}{% else %}Bank Transfer{% endif %}</td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+
+  {# ===== BILL TO / CLIENT ===== #}
+  {% if invoice.client_id.entity %}
+  {% set client = invoice.client_id.entity %}
+  <div class="section-bar">{{ 'PRIMALAC / BILL TO'|t }}</div>
+  <table class="client-table">
+    <tr>
+      <td class="client-label">Naziv / Company:</td>
+      <td class="client-value"><strong>{{ client.label() }}</strong></td>
+    </tr>
+    <tr>
+      <td class="client-label">Adresa / Address:</td>
+      <td class="client-value">{{ client.address.value }}{% if client.postal_code.value or client.city.value %}, {{ client.postal_code.value }} {{ client.city.value }}{% endif %}{% if client.country.value %}, {{ client.country.value }}{% endif %}</td>
+    </tr>
+    <tr>
+      <td class="client-label">PIB / VAT No.:</td>
+      <td class="client-value">{{ client.tax_id.value }}</td>
+    </tr>
+    {% if client.email.value %}
+    <tr>
+      <td class="client-label">Kontakt / Reference:</td>
+      <td class="client-value">{{ client.email.value }}</td>
+    </tr>
+    {% endif %}
+  </table>
+  {% endif %}
+
+  {# ===== LINE ITEMS ===== #}
+  <table class="line-items-table">
+    <thead>
+      <tr>
+        <th style="width: 7%;" class="text-center">Br.<br/>No.</th>
+        <th style="width: 46%;">Opis usluge / stavke<br/>Description of Service / Item</th>
+        <th style="width: 10%;" class="text-center">Kol.<br/>Qty</th>
+        <th style="width: 18%;" class="text-right">Jed. cena<br/>Unit Price<br/>({{ invoice.currency.value }})</th>
+        <th style="width: 19%;" class="text-right">Iznos<br/>Amount [{{ invoice.currency.value }}]</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% if line_items|length > 0 %}
+        {% set row_num = 1 %}
+        {% for item in line_items %}
+          <tr>
+            <td class="text-center">{{ row_num }}</td>
+            <td>{{ item.description.value }}</td>
+            <td class="text-center">{{ item.quantity.value }}</td>
+            <td class="text-right">{{ item.unit_price.value|number_format(2, '.', ',') }}</td>
+            <td class="text-right">{{ (item.quantity.value * item.unit_price.value)|number_format(2, '.', ',') }}</td>
+          </tr>
+          {% set row_num = row_num + 1 %}
+        {% endfor %}
+        {# Empty rows to fill up to 5 minimum #}
+        {% if row_num <= 3 %}
+        {% for i in row_num..3 %}
+          <tr>
+            <td class="text-center">{{ i }}</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+        {% endfor %}
+        {% endif %}
+      {% else %}
+        {% for i in 1..3 %}
+          <tr>
+            <td class="text-center">{{ i }}</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+        {% endfor %}
+      {% endif %}
+    </tbody>
+  </table>
+
+  {# ===== TOTALS ===== #}
+  <table class="totals-table">
+    <tr>
+      <td class="totals-spacer"></td>
+      <td class="totals-label">{{ 'Međuzbir / Subtotal'|t }} [{{ invoice.currency.value }}]:</td>
+      <td class="totals-value"><strong>{{ invoice.getSubtotal()|number_format(2, '.', ',') }}</strong></td>
+    </tr>
+    <tr>
+      <td class="totals-spacer"></td>
+      <td class="totals-label">Popust / Discount [{{ invoice.currency.value }}]:</td>
+      <td class="totals-value"></td>
+    </tr>
+    <tr>
+      <td class="totals-spacer"></td>
+      <td class="totals-label">Ostalo / Other [{{ invoice.currency.value }}]:</td>
+      <td class="totals-value"></td>
+    </tr>
+    <tr>
+      <td class="totals-spacer"></td>
+      <td class="totals-label" style="font-size: 8pt;">
+        <em>PDV / VAT:
+        {% if invoice.apply_vat.value %}
+          {{ invoice.getVatAmount()|number_format(2, '.', ',') }} {{ invoice.currency.value }}
+        {% else %}
+          paušalac / flat-rate taxpayer
+        {% endif %}
+        </em>
+      </td>
+      <td class="totals-value" style="border: none;"></td>
+    </tr>
+  </table>
+
+  {# Grand Total Bar #}
+  <div class="grand-total-bar">
+    <table>
+      <tr>
+        <td style="text-align: left; width: 60%;">UKUPNO ZA NAPLATU / TOTAL DUE [{{ invoice.currency.value }}]:</td>
+        <td style="text-align: right;">{{ invoice.getTotalAmount()|number_format(2, '.', ',') }}</td>
+      </tr>
+    </table>
+  </div>
+
+  {# ===== PAYMENT INFORMATION ===== #}
+  <div class="section-bar">{{ 'PODACI ZA PLAĆANJE / PAYMENT INFORMATION'|t }}</div>
+  {% if invoice.currency.value == 'EUR' and company.eur_iban %}
+    {# EUR SWIFT payment instructions #}
+    <table class="payment-table">
+      <tr>
+        <td>
+          Banka / Bank: <strong>{{ company.eur_bank }}</strong>
+          <span class="payment-sep">|</span>
+          Račun / Account No.: <strong>{{ company.eur_iban }}</strong>
+          <span class="payment-sep">|</span>
+          SWIFT: <strong>{{ company.eur_swift }}</strong>
+          <span class="payment-sep">|</span>
+          Poziv na broj / Ref.: <strong>{{ invoice.invoice_number.value }}</strong>
+        </td>
+      </tr>
+    </table>
+    <div class="swift-box">
+      <div class="swift-field">56A: Intermediary:</div>
+      <div class="swift-value">
+        {{ company.eur_intermediary_bank }}<br/>
+        SWIFT CODE: {{ company.eur_intermediary_swift }}
+      </div>
+      <div class="swift-field">57A: Account with institution:</div>
+      <div class="swift-value">
+        {{ company.eur_bank }}<br/>
+        SWIFT CODE: {{ company.eur_swift }}
+      </div>
+      <div class="swift-field">59: Beneficiary Customer:</div>
+      <div class="swift-value">
+        /{{ company.eur_iban }}<br/>
+        {{ company.name|upper }}<br/>
+        {{ company.address }}<br/>
+        {{ company.city|upper }}<br/>
+        {{ company.country|upper }}
+      </div>
+    </div>
+  {% else %}
+    {# RSD / other currency payment info #}
+    <table class="payment-table">
+      <tr>
+        <td>
+          Banka / Bank: <strong>&nbsp;</strong>
+          <span class="payment-sep">|</span>
+          Račun / Account No.: <strong>{{ company.bank_account }}</strong>
+          <span class="payment-sep">|</span>
+          Poziv na broj / Ref.: <strong>{{ invoice.invoice_number.value }}</strong>
+        </td>
+      </tr>
+    </table>
+  {% endif %}
+
+  {# ===== NOTES ===== #}
+  <div class="section-bar">{{ 'NAPOMENA / NOTE'|t }}</div>
+  <div class="notes-box">
+    {% if invoice.notes.isEmpty %}
+      Izdavalac nije obveznik PDV-a (paušalno oporezovani preduzetnik, čl. 33-48 ZPDG, RS). PDV nije obračunat. / Issuer is not a VAT payer (flat-rate taxpayer, Art. 33-48, Law on Personal Income Tax, RS). No VAT charged.
+    {% else %}
+      {{ invoice.notes.value|nl2br }}
+    {% endif %}
+  </div>
+
+  {# ===== NBS EXCHANGE RATE (for non-RSD) ===== #}
+  {% if invoice.currency.value != 'RSD' %}
+  <div class="section-bar">{{ 'KURS NBS / NBS EXCHANGE RATE (čl. 41 Zakona o deviznom poslovanju)'|t }}</div>
+  <table class="exchange-table">
+    <tr>
+      <td style="width: 55%;">
+        Srednji kurs {{ invoice.currency.value }}/RSD na dan prometa:
+        {% if invoice.exchange_rate.value %}
+          <strong>{{ invoice.exchange_rate.value|number_format(4, '.', ',') }}</strong>
+        {% endif %}
+      </td>
+      <td style="width: 45%;">
+        Ukupno RSD / Total RSD:
+        {% if invoice.rsd_equivalent.value %}
+          <strong>{{ invoice.rsd_equivalent.value|number_format(2, '.', ',') }}</strong>
+        {% endif %}
+      </td>
+    </tr>
+  </table>
+  {% endif %}
+
+  {# ===== SIGNATURES ===== #}
+  <table class="signatures-table">
+    <tr>
+      <td style="width: 50%;">
+        <div style="font-size: 8pt; color: #666; margin-bottom: 4px;">Fakturu izdao / Issued by:</div>
+        <div style="font-size: 10pt; font-weight: bold; margin-top: 3px;">
+          {% if company.name %}{{ company.name }}{% endif %}
+        </div>
+      </td>
+      <td style="width: 50%; text-align: right;">
+        <div style="font-size: 8pt; color: #666; margin-bottom: 4px;">Primio / Received by + pečat / stamp:</div>
+        <div style="margin-top: 3px; border-bottom: 1px solid #333; width: 200px; display: inline-block; height: 16px;">&nbsp;</div>
+      </td>
+    </tr>
+  </table>
+
+  {# ===== FOOTER ===== #}
+  <div class="footer">
+    {{ company.name }}
+    {% if company.website %} | {{ company.website }}{% endif %}
+    {% if footer_text %}<br/>{{ footer_text|nl2br }}{% endif %}
+  </div>
+
 </body>
 </html>

@@ -3,161 +3,366 @@
  * Print styles for invoices.
  */
 
-/* Hide elements that shouldn't print */
+/* Screen: hide print-only content */
+.bl-print-only {
+  display: none;
+}
+
 @media print {
+  /* Hide everything except our print layout */
+  .bl-screen-only,
   .bl-navigation,
   .bl-entity-header__actions,
   .bl-actions,
-  .no-print {
+  .no-print,
+  .toolbar,
+  .toolbar-tray,
+  #toolbar-administration,
+  .tabs,
+  .messages,
+  header,
+  footer,
+  nav,
+  /* Screen-reader-only elements have no visible footprint but their 1px boxes
+     sit below the invoice and spill a trailing blank page when printed. */
+  #drupal-live-announce,
+  .visually-hidden {
     display: none !important;
   }
 
-  /* Reset page margins */
+  .bl-print-only {
+    display: block !important;
+  }
+
+  /* Page setup - tighter margins */
   @page {
-    margin: 1cm;
+    size: A4 portrait;
+    margin: 9mm 14mm;
   }
 
   body {
-    background: #fff;
-    color: #000;
-    font-size: 11pt;
+    background: #fff !important;
+    color: #222 !important;
+    font-family: 'DejaVu Sans', Arial, Helvetica, sans-serif;
+    font-size: 8.5pt;
+    line-height: 1.25;
+    margin: 0;
+    padding: 0;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
 
-  /* Container */
   .bl-entity-page {
     max-width: 100%;
     margin: 0;
     padding: 0;
   }
 
-  .bl-entity-detail {
-    padding: 0;
+  /* Zero out theme wrapper spacing around the invoice so no trailing padding
+     spills a blank page after the footer. */
+  html, body,
+  .page-wrapper,
+  .dialog-off-canvas-main-canvas,
+  .layout-container,
+  main, [role="main"],
+  .region, .region-content,
+  .page-content,
+  .bl-entity-page,
+  .bl-print-only {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    min-height: 0 !important;
+    height: auto !important;
   }
+  .print-footer { margin-bottom: 0 !important; padding-bottom: 0 !important; }
 
-  /* Header */
-  .bl-entity-header {
-    border-bottom: 2px solid #000;
-    padding-bottom: 15px;
-    margin-bottom: 20px;
-  }
-
-  .bl-entity-header h1 {
-    font-size: 20pt;
+  /* ---- Reset admin-theme (Claro/Gin) table spacing that inflates print ----
+     The admin theme styles bare td/th/tr with large padding & line-height and
+     wins over the unscoped rules below, blowing a 1-page invoice up to 3 pages.
+     Force compact metrics, scoped to the print layout. */
+  .bl-print-only table {
+    border-collapse: collapse !important;
+    border-spacing: 0 !important;
     margin: 0;
-    color: #000;
+  }
+  .bl-print-only tr,
+  .bl-print-only td,
+  .bl-print-only th {
+    height: auto !important;
+    min-height: 0 !important;
+    line-height: 1.2 !important;
+    vertical-align: top;
+    background-image: none;
+  }
+  .bl-print-only .print-details-table td { padding: 1px 5px !important; }
+  .bl-print-only .print-line-items thead th { padding: 3px 5px !important; }
+  .bl-print-only .print-line-items tbody td { padding: 2px 5px !important; }
+  .bl-print-only .print-totals-table td { padding: 1px 6px !important; }
+  .bl-print-only .print-signatures td { padding: 3px 6px !important; }
+  .bl-print-only .print-header-banner table td,
+  .bl-print-only .print-grand-total table td { padding: 0 6px !important; }
+  .bl-print-only p { margin: 0; }
+
+  /* ---- Header banner ---- */
+  .print-header-banner {
+    background: #1a3a5c !important;
+    color: #fff !important;
+    padding: 7px 18px;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
 
-  /* Sections */
-  .bl-entity-detail__section {
-    page-break-inside: avoid;
-    margin-bottom: 15px;
-    padding: 10px;
-    border: 1px solid #ddd;
+  .print-header-banner table {
+    width: 100%;
+    border-collapse: collapse;
   }
 
-  .bl-entity-detail__section-title {
+  .print-header-banner table td {
+    border: none;
+    padding: 0;
+    vertical-align: middle;
+    color: #fff !important;
+  }
+
+  .print-company-name {
+    font-size: 16pt;
+    font-weight: bold;
+    letter-spacing: 1px;
+    color: #fff !important;
+  }
+
+  .print-invoice-title {
     font-size: 14pt;
-    font-weight: 700;
-    margin: 0 0 10px 0;
-    padding-bottom: 5px;
-    border-bottom: 1px solid #000;
-    color: #000;
+    font-weight: bold;
+    letter-spacing: 1px;
+    color: #fff !important;
   }
 
-  /* Highlighted sections */
-  .bl-entity-detail__section--highlight {
-    background: #e8e8e8 !important;
-    border: 2px solid #000 !important;
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
+  .print-accent {
+    color: #e74c3c !important;
   }
 
-  .bl-entity-detail__section--highlight .bl-entity-detail__section-title,
-  .bl-entity-detail__section--highlight .bl-entity-detail__field-label,
-  .bl-entity-detail__section--highlight .bl-entity-detail__field-value {
-    color: #000 !important;
-  }
-
-  /* Fields */
-  .bl-entity-detail__fields {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 10px;
-  }
-
-  .bl-entity-detail__field {
-    margin-bottom: 8px;
-  }
-
-  .bl-entity-detail__field-label {
-    font-weight: 700;
-    font-size: 9pt;
-    color: #333;
-    margin-bottom: 2px;
+  /* ---- Section bars ---- */
+  .print-section-bar {
+    background: #1a3a5c !important;
+    color: #fff !important;
+    font-size: 7pt;
+    font-weight: bold;
+    padding: 2px 6px;
+    margin: 4px 0 0 0;
     text-transform: uppercase;
+    letter-spacing: 0.5px;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
 
-  .bl-entity-detail__field-value {
-    font-size: 10pt;
-    color: #000;
+  /* ---- Details tables ---- */
+  .print-details-table {
+    width: 100%;
+    border-collapse: collapse;
   }
 
-  .bl-entity-detail__field-value--large {
-    font-size: 12pt;
-    font-weight: 700;
+  .print-details-table td {
+    border: none;
+    padding: 1px 5px;
+    font-size: 8.5pt;
+    vertical-align: top;
   }
 
-  .bl-entity-detail__field-value--highlight {
-    background: #f0f0f0 !important;
+  .print-label {
+    color: #666;
+    font-size: 7.5pt;
+    white-space: nowrap;
+    width: 30%;
+    text-align: right;
+    padding-right: 6px;
+  }
+
+  .print-value {
+    font-size: 8.5pt;
+    font-weight: bold;
+  }
+
+  .print-label-right {
+    color: #666;
+    font-size: 7.5pt;
+    text-align: right;
+    padding-right: 6px;
+    white-space: nowrap;
+  }
+
+  .print-value-right {
+    font-size: 8.5pt;
+    border-bottom: 1px solid #ccc;
+  }
+
+  /* ---- Line items table ---- */
+  .print-line-items {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 5px 0 0 0;
+  }
+
+  .print-line-items thead th {
+    background: #1a3a5c !important;
+    color: #fff !important;
+    font-size: 7pt;
+    font-weight: bold;
     padding: 3px 5px;
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
+    text-align: left;
+    border: 1px solid #1a3a5c;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
 
-  /* Status badge */
-  .bl-status-badge {
-    display: inline-block;
-    padding: 3px 8px;
-    border: 1px solid #000;
-    border-radius: 3px;
-    font-weight: 700;
+  .print-line-items tbody td {
+    padding: 3px 5px;
+    font-size: 8.5pt;
+    border: 1px solid #ddd;
+    background: #f0f5fa !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .print-line-items tbody tr:nth-child(even) td {
+    background: #e8eef5 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* ---- Totals ---- */
+  .print-totals-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0;
+  }
+
+  .print-totals-table td {
+    padding: 1px 6px;
+    font-size: 8.5pt;
+    border: none;
+  }
+
+  .print-totals-spacer {
+    width: 55%;
+  }
+
+  .print-totals-label {
+    text-align: right;
+    color: #444;
+  }
+
+  .print-totals-value {
+    text-align: right;
+    width: 110px;
+    border-bottom: 1px solid #ddd;
+  }
+
+  /* ---- Grand total bar ---- */
+  .print-grand-total {
+    background: #1a3a5c !important;
+    color: #fff !important;
+    font-weight: bold;
     font-size: 9pt;
+    padding: 4px 6px;
+    margin: 2px 0 0 0;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .print-grand-total table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .print-grand-total table td {
+    border: none;
+    padding: 0 6px;
+    color: #fff !important;
+    font-weight: bold;
+    font-size: 9pt;
+  }
+
+  /* ---- Payment row ---- */
+  .print-payment-row {
+    padding: 2px 5px;
+    font-size: 8pt;
+  }
+
+  /* ---- SWIFT box ---- */
+  .print-swift-box {
+    border: 1px solid #ccc;
+    padding: 4px 10px;
+    margin: 3px 6px;
+    font-size: 8pt;
+    line-height: 1.25;
+  }
+
+  .print-swift-field {
+    color: #2a7a2a !important;
+    font-weight: bold;
+    font-style: italic;
+    margin-top: 4px;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .print-swift-field:first-child {
+    margin-top: 0;
+  }
+
+  .print-swift-value {
+    padding-left: 16px;
+  }
+
+  /* ---- Notes ---- */
+  .print-notes {
+    font-size: 7.5pt;
+    color: #444;
+    padding: 3px 6px;
+    line-height: 1.3;
+    font-style: italic;
+  }
+
+  /* ---- Signatures ---- */
+  .print-signatures {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 5px 0 0 0;
+  }
+
+  .print-signatures td {
+    border: none;
+    padding: 3px 6px;
+    font-size: 8.5pt;
+    vertical-align: bottom;
+  }
+
+  /* ---- Footer ---- */
+  .print-footer {
+    margin-top: 5px;
+    padding-top: 4px;
+    border-top: 2px solid #1a3a5c;
+    font-size: 7pt;
+    color: #777;
+    text-align: center;
+    line-height: 1.2;
+  }
+
+  /* Prevent awkward page breaks */
+  .print-line-items {
+    page-break-inside: avoid;
+  }
+
+  .print-swift-box {
+    page-break-inside: avoid;
   }
 
   /* Links */
   a {
-    color: #000;
-    text-decoration: none;
-  }
-
-  /* Tables (if any) */
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    margin: 10px 0;
-  }
-
-  table th,
-  table td {
-    border: 1px solid #000;
-    padding: 5px;
-    text-align: left;
-    font-size: 9pt;
-  }
-
-  table th {
-    background: #e8e8e8 !important;
-    font-weight: 700;
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
-  }
-
-  /* Prevent page breaks */
-  h1, h2, h3 {
-    page-break-after: avoid;
-  }
-
-  .bl-entity-detail__section {
-    page-break-inside: avoid;
+    color: #000 !important;
+    text-decoration: none !important;
   }
 }
