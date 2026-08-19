@@ -5,3 +5,4 @@ package: Business
 core_version_requirement: ^10 || ^11
 dependencies:
   - drupal:views
+  - drupal:file

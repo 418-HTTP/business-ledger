@@ -58,3 +58,8 @@ delete line items:
 
 view line items:
   title: 'View line item entities'
+
+import export business ledger data:
+  title: 'Import and export Business Ledger data'
+  description: 'Allows users to export and import clients and invoices as JSON.'
+  restrict access: true

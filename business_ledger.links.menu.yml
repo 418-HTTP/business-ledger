@@ -34,3 +34,15 @@ business_ledger.settings:
   description: 'Configure Business Ledger settings'
   parent: business_ledger.admin
   weight: 10
+
+business_ledger.export:
+  title: 'Export'
+  route_name: business_ledger.export
+  parent: business_ledger.admin
+  weight: 20
+
+business_ledger.import:
+  title: 'Import'
+  route_name: business_ledger.import
+  parent: business_ledger.admin
+  weight: 21

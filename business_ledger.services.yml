@@ -6,3 +6,11 @@ services:
   business_ledger.invoice_pdf:
     class: Drupal\business_ledger\Service\InvoicePdfService
     arguments: ['@renderer', '@theme.manager', '@config.factory']
+
+  business_ledger.sync:
+    class: Drupal\business_ledger\Service\SyncService
+    arguments:
+      - '@entity_type.manager'
+      - '@entity.repository'
+      - '@current_user'
+      - '@logger.factory'
