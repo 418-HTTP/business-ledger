@@ -85,3 +85,27 @@ entity.bl_line_item.settings:
     _permission: 'administer line items'
   options:
     _admin_route: TRUE
+
+# Export data
+
+business_ledger.export:
+  path: '/admin/business-ledger/export'
+  defaults:
+    _form: '\Drupal\business_ledger\Form\ExportForm'
+    _title: 'Export data'
+  requirements:
+    _permission: 'import export business ledger data'
+  options:
+    _admin_route: TRUE
+
+# Import data
+
+business_ledger.import:
+  path: '/admin/business-ledger/import'
+  defaults:
+    _form: '\Drupal\business_ledger\Form\ImportForm'
+    _title: 'Import data'
+  requirements:
+    _permission: 'import export business ledger data'
+  options:
+    _admin_route: TRUE

@@ -74,6 +74,22 @@ The primary use cases for this module are:
 - Print support for invoices and KPO book
 - Consistent theming across all pages
 
+## Export / Import (data sync)
+
+Sync clients and invoices between environments (local, prod, stage) as JSON.
+
+- **Export:** `/admin/business-ledger/export` — choose Clients and/or Invoices,
+  download a `business-ledger-export-YYYYMMDD.json` file.
+- **Import:** `/admin/business-ledger/import` — upload a JSON file, preview the
+  changes (new / updated / skipped), then confirm.
+
+Import never duplicates: records are matched by Drupal UUID first, then by
+business keys (client `tax_id` or `name`+`email`; invoice `invoice_number`).
+A matched record is fully overwritten and an invoice's line items are replaced.
+Invoices whose client cannot be found are skipped. Imported records are authored
+by the importing user; `created`/`changed` dates are preserved. Requires the
+*Import and export Business Ledger data* permission.
+
 ## REQUIREMENTS
 
 This module requires the following:
