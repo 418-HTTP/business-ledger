@@ -62,6 +62,10 @@ The Business Ledger module is a comprehensive invoicing and client management sy
   - URL: `https://kurs.resenje.org/api/v1/currencies/{currency}/day-average?date={date}`
   - Caches rates for 24 hours
   - Returns middle rate for currency conversion
+- **SyncService** (`business_ledger.sync`): Exports/imports clients and invoices
+  as JSON for cross-environment sync. Matches by UUID then natural key
+  (client tax_id/name+email, invoice invoice_number), full overwrite, no
+  duplicates. Forms: ExportForm, ImportForm at /admin/business-ledger/export|import.
 
 ### Routes
 - `/admin/business-ledger` - Dashboard

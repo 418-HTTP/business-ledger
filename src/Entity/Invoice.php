@@ -83,8 +83,13 @@ class Invoice extends ContentEntityBase implements InvoiceInterface {
   public function preSave(EntityStorageInterface $storage) {
     parent::preSave($storage);
 
-    // Calculate and store RSD equivalent.
-    $this->calculateRsdEquivalent();
+    // During an import/sync the incoming RSD equivalent and exchange rate are
+    // authoritative. Skip recalculation, which would otherwise (a) zero a newly
+    // created invoice because its line items don't exist yet at save time, and
+    // (b) call the external NBS exchange-rate API once per invoice.
+    if (!$this->isSyncing()) {
+      $this->calculateRsdEquivalent();
+    }
   }
 
   /**
